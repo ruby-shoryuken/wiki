@@ -29,7 +29,7 @@ Shoryuken.configure_server { |config| config.sqs_client = sqs_client }
 Shoryuken.configure_client { |config| config.sqs_client = sqs_client }
 ```
 
-Or set the same options under `aws` in `config/shoryuken.yml`. Then the Shoryuken process, a process that enqueues messages and `shoryuken sqs` all use them, unless the process sets `Shoryuken.sqs_client` or `Shoryuken.options[:aws]`, or loads another file with `-C`. See [[aws|Shoryuken options#aws]].
+Or set the same options under `aws` in `config/shoryuken.yml`. A process that enqueues messages and `shoryuken sqs` can then use them too. See [[aws|Shoryuken options#aws]] for when a process reads this file.
 
 ```yaml
 aws:

@@ -24,7 +24,7 @@ Shoryuken.configure_client do |config|
 end
 ```
 
-Without `sqs_client`, Shoryuken builds `Aws::SQS::Client.new` with the options under `aws` in the configuration file. A process that loads no file with `-C` and leaves `Shoryuken.options[:aws]` empty, such as a web process that enqueues jobs or `shoryuken sqs`, reads them from `config/shoryuken.yml` when that file exists. A key set there wins over the AWS SDK settings (`AWS_REGION`, `AWS_ENDPOINT_URL_SQS`, `~/.aws/config`). To keep the SDK settings, remove those keys from the file. A process that runs your app code can set `Shoryuken.sqs_client` instead. `shoryuken sqs` does not use `Shoryuken.sqs_client`: give it another file with `-C` (`-e` overrides only the endpoint). See [[aws|Shoryuken options#aws]].
+Without `sqs_client`, Shoryuken builds `Aws::SQS::Client.new` with the options under `aws` in the configuration file, also in a process started without `-C`, such as a web process that enqueues jobs or `shoryuken sqs`. See [[aws|Shoryuken options#aws]] for which file each process reads. A key set in the file wins over the AWS SDK settings (`AWS_REGION`, `AWS_ENDPOINT_URL_SQS`, `~/.aws/config`). To keep the SDK settings, remove those keys from the file, or set `Shoryuken.sqs_client` in a process that runs your app code. `shoryuken sqs` does not use `Shoryuken.sqs_client`: give it another file with `-C`.
 
 ## Local SQS server
 

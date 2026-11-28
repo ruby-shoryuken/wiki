@@ -18,6 +18,14 @@ The commands take a queue name, not a queue URL. Shoryuken looks up the URL of t
 
 An argument after `--` that starts with `-` fails with `Unknown switches`. So `shoryuken sqs purge -- -queue` does not reach a queue named `-queue`.
 
+`-e`/`--endpoint` sets the SQS endpoint for every command, over the `endpoint` in the [config file](#the-config-file). Its default is the `SHORYUKEN_SQS_ENDPOINT` environment variable. See [[Using a local mock SQS server]].
+
+Put `-e`/`--endpoint` and `-C`/`--config` after the command, as in `shoryuken sqs ls -e URL`. Before the command, they fail with `Options must follow the command:` and the command in the correct order, and exit with status 1. For example, `shoryuken sqs -e URL ls prefix` fails with `Options must follow the command: shoryuken sqs ls prefix -e URL`.
+
+For the IAM actions that the commands need, see [[Amazon SQS IAM Policy for Shoryuken]].
+
+## The config file
+
 The commands build the SQS client with the options under `aws` in `config/shoryuken.yml`, when that file exists. `-C`/`--config <path>` reads them from another file. See [[aws|Shoryuken options#aws]]. A `-C` file that cannot be read prints one line and exits with status 1:
 
 - `[FAIL] The supplied config file <path> does not exist`
@@ -25,12 +33,6 @@ The commands build the SQS client with the options under `aws` in `config/shoryu
 - `[FAIL] Could not read the config file <path>: <error class>: <message>`, for example for invalid YAML or ERB that fails. `shoryuken sqs` does not load Rails, so ERB such as `<%= Rails.env %>` fails.
 
 A `config/shoryuken.yml` that cannot be read only logs a warning, and the commands use the AWS SDK settings.
-
-`-e`/`--endpoint` sets the SQS endpoint for every command, over the `endpoint` in the file. Its default is the `SHORYUKEN_SQS_ENDPOINT` environment variable. See [[Using a local mock SQS server]].
-
-Put `-e`/`--endpoint` and `-C`/`--config` after the command, as in `shoryuken sqs ls -e URL`. Before the command, they fail with `Options must follow the command:` and the command in the correct order, and exit with status 1. For example, `shoryuken sqs -e URL ls prefix` fails with `Options must follow the command: shoryuken sqs ls prefix -e URL`.
-
-For the IAM actions that the commands need, see [[Amazon SQS IAM Policy for Shoryuken]].
 
 ## ls
 
