@@ -22,7 +22,7 @@ The commands build the SQS client with the options under `aws` in `config/shoryu
 
 - `[FAIL] The supplied config file <path> does not exist`
 - `[FAIL] The aws section of <path> must be a mapping`
-- `[FAIL] Could not read the config file <path>: <error class>: <message>`, for invalid YAML or ERB that fails. `shoryuken sqs` does not load Rails, so ERB such as `<%= Rails.env %>` fails.
+- `[FAIL] Could not read the config file <path>: <error class>: <message>`, for example for invalid YAML or ERB that fails. `shoryuken sqs` does not load Rails, so ERB such as `<%= Rails.env %>` fails.
 
 A `config/shoryuken.yml` that cannot be read only logs a warning, and the commands use the AWS SDK settings.
 
