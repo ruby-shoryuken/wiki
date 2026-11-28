@@ -22,7 +22,7 @@ bundle install
 
 ## AWS configuration
 
-Shoryuken uses the AWS SDK for Ruby and its usual credential sources. See [[Configure the AWS Client]].
+Shoryuken uses the AWS SDK for Ruby and its usual credential sources. You can also set the SQS client options under `aws` in the [[configuration file|Getting Started#configuration-file]]. See [[Configure the AWS Client]].
 
 ## Plain Ruby
 
@@ -119,7 +119,11 @@ delay: 0
 queues:
   - [default, 1]
   - [high_priority, 2]
+aws:
+  region: us-east-1
 ```
+
+The options under `aws` build the SQS client. A process that enqueues messages, such as your Rails app, reads them from `config/shoryuken.yml` too, so it needs no client setup of its own. See [[aws|Shoryuken options#aws]].
 
 Start Shoryuken with the configuration file:
 
