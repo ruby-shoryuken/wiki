@@ -51,8 +51,6 @@ su -s /bin/bash -c "bundle exec shoryuken \
 exit 0
 ```
 
-----
-
 `.platform/hooks/predeploy/mute_shoryuken.sh`
 
 ```shell
