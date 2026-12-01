@@ -29,6 +29,16 @@ Shoryuken.configure_server { |config| config.sqs_client = sqs_client }
 Shoryuken.configure_client { |config| config.sqs_client = sqs_client }
 ```
 
+Or set the same options under `aws` in `config/shoryuken.yml`. A process that enqueues messages and `shoryuken sqs` can then use them too. See [[aws|Shoryuken options#aws]] for when a process reads this file.
+
+```yaml
+aws:
+  region: us-east-1
+  endpoint: http://localhost:9324
+  access_key_id: fake
+  secret_access_key: fake
+```
+
 ## moto
 
 ### Install and run `moto` stand alone server mode
@@ -79,10 +89,10 @@ end
 
 ## Running SQS commands locally
 
-If you want to use `shoryuken sqs` command with a different endpoint you can pass an `--endpoint` option to the command, example:
+`shoryuken sqs` uses the `endpoint` under `aws` in `config/shoryuken.yml`, or in the file given with `-C`. To use another endpoint, pass `--endpoint` to the command:
 
 ```shell
 shoryuken sqs ls --endpoint=http://localhost:4576
 ```
 
-if you don't want to pass the `--endpoint` option to all `sqs` commands you can set an env var for it in the application `SHORYUKEN_SQS_ENDPOINT=http://localhost:4576`.
+To set it for every `sqs` command, set the `SHORYUKEN_SQS_ENDPOINT` environment variable, for example `SHORYUKEN_SQS_ENDPOINT=http://localhost:4576`. Both win over the `endpoint` in the file. See [[Shoryuken SQS CLI]].
