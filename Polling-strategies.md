@@ -37,7 +37,7 @@ queues:
   - [queue3, 1]
 ```
 
-When a fetch returns no messages, Shoryuken pauses the queue for `delay` seconds (default `0`). The queue then comes back with weight 1. With `delay: 0` there is no pause, but the weight still drops back to 1.
+When a fetch returns no messages, Shoryuken pauses the queue for `delay` seconds (default `0`). A FIFO queue can come back sooner: its pause ends when one of its messages finishes processing. The queue then comes back with weight 1. With `delay: 0` there is no pause, but the weight still drops back to 1.
 
 ## StrictPriority
 
