@@ -110,7 +110,7 @@ ActiveJob::Base.queue_adapter.wait_for_pending_sends(5)
 
 `ShoryukenConcurrentSendAdapter` also differs from `:shoryuken` in these ways:
 
-- It serializes the job on the send thread, after `perform_later` returns. An argument that you change after `perform_later` changes the job that is sent: `MyJob.perform_later(ids)` followed by `ids.clear` sends the job with an empty list. An argument that cannot be serialized does not raise: `perform_later` returns, and the `ActiveJob::SerializationError` goes to the error handler.
+- It serializes the job on the send thread, after `perform_later` returns. An argument that you change after `perform_later` can change the job that is sent: `MyJob.perform_later(ids)` followed by `ids.clear` can send the job with an empty list. An argument that cannot be serialized does not raise: `perform_later` returns, and the `ActiveJob::SerializationError` goes to the error handler.
 - On a FIFO queue, it does not keep the order of the jobs in a message group: each job is sent separately on a thread pool, so SQS can get them in a different order. If the order matters, use `:shoryuken`. See [[FIFO Queues]].
 - `ActiveJob.perform_all_later` is synchronous: it uses the batch send of `:shoryuken`, and its errors do not go to the error handler. See [[Bulk Enqueuing]].
 
