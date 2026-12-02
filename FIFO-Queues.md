@@ -44,7 +44,7 @@ Both default to `true`. An explicit `message_deduplication_id` is always used. W
 
 You might also consider using the [[batch|Worker options#batch]] option to fetch more messages at once, but process them in sequence. SQS will not release the next message for a particular Message Group ID unless the currently-received ones have been deleted. [See the AWS docs](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues.html#FIFO-queues-understanding-logic) (section entitled "Retrying multiple times") for more info.
 
-A batch can hold messages of several Message Group IDs. If the worker raises an error, `auto_delete` deletes no message of the batch, so every group in the batch stays blocked until the visibility timeout ends. Then SQS delivers all messages of the batch again, and the worker also processes again the messages of the other groups. For example, a batch holds messages of groups `a`, `b` and `c`, and one `b` message fails: all messages of the batch are processed again, and the next messages of group `c` wait until then. [[retry_intervals|Worker options#retry_intervals]] and [[auto_visibility_timeout|Worker options#auto_visibility_timeout]] do not apply to batch workers.
+A batch can hold messages of several Message Group IDs. If the worker raises an error, `auto_delete` deletes no message of the batch, so every group in the batch stays blocked until the visibility timeout ends. Then SQS delivers the messages of the batch again (except those it moves to a dead-letter queue, see below), and the worker also processes again the messages of the other groups. When the error matches the worker's [[non_retryable_exceptions|Worker options#non_retryable_exceptions]], Shoryuken deletes every message of the batch at once instead. For example, a batch holds messages of groups `a`, `b` and `c`, and one `b` message fails: all messages of the batch are processed again, and the next messages of group `c` wait until then. [[retry_intervals|Worker options#retry_intervals]] and [[auto_visibility_timeout|Worker options#auto_visibility_timeout]] do not apply to batch workers.
 
 ## Receiving messages
 
@@ -70,7 +70,7 @@ When a job runs longer than the visibility timeout, SQS makes its message visibl
 To keep the message hidden while the job runs, either:
 
 - enable [[auto_visibility_timeout|Worker options#auto_visibility_timeout]] in the worker's `shoryuken_options`, so that Shoryuken extends the timeout while the job runs, or
-- set the queue's `VisibilityTimeout` above the worst-case run time of the job. `auto_visibility_timeout` does not apply to `batch: true` workers or to ActiveJob jobs: for them, use this fix.
+- set the visibility timeout above the worst-case run time of the job: the `visibility_timeout` set for the queue or its group in [[sqs_client_receive_message_opts|Receive Message options]], or else the queue's `VisibilityTimeout`. `auto_visibility_timeout` does not apply to `batch: true` workers or to ActiveJob jobs: for them, use this fix.
 
 ## Failures and dead-letter queues
 
