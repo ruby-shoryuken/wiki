@@ -63,13 +63,13 @@ Receives the messages of the queue and writes them to `<queue-name>-<date>.jsonl
 | `-p`, `--path` | `./` | The directory for the dump file |
 | `-d`, `--delete` | `true` | Deletes the dumped messages from the queue. Use `--no-delete` to keep them |
 
-`--number` must be at least 1, else `dump` fails with `Number of messages must be at least 1, got <n>`. `--path` must be an existing directory that you can write to and enter, else `dump` fails with `Path <path> is not a directory` or `Path <path> is not writable`. `dump` checks both before it receives any message.
+`--number` must be at least 1, else `dump` fails with `[FAIL] Number of messages must be at least 1, got <n>`. `--path` must be an existing directory that you can write to and enter, else `dump` fails with `[FAIL] Path <path> is not a directory` or `[FAIL] Path <path> is not writable`. `dump` checks both before it receives any message.
 
-If the dump file already exists, `dump` fails with `File <path> already exists`. A dump that fails or is stopped while it writes removes its file. Only a completed dump blocks the file name. So you can dump a queue only once per day into the same directory. Use another `--path` for a second dump.
+If the dump file already exists, `dump` fails with `[FAIL] File <path> already exists`. A dump that fails or is stopped while it writes removes its file. Only a completed dump blocks the file name. So you can dump a queue only once per day into the same directory. Use another `--path` for a second dump.
 
 Binary message attribute values are written in base64, with `"binary_value_encoding": "base64"` next to the value.
 
-When a delete from the queue fails, `dump` prints `Could not delete <id>, code: <code>, message: <message>, sender_fault: <sender_fault>` for each message. It keeps the dump file, then fails with `Could not delete <n> dumped messages from <queue>` (exit status 1).
+When a delete from the queue fails, `dump` prints `Could not delete <id>, code: <code>, message: <message>, sender_fault: <sender_fault>` for each message. It keeps the dump file, then fails with `[FAIL] Could not delete <n> dumped messages from <queue>` (exit status 1).
 
 An empty queue gives `Queue <name> is empty`, and no file is written.
 
@@ -87,7 +87,9 @@ Sends the messages of a dump file to the queue. It does not change the file.
 
 Shoryuken also keeps each batch within the SQS batch payload limit (1 MiB).
 
-When the queue rejects a message, `requeue` prints `Could not requeue <id>, code: <code>` for it. The `Requeued <n> messages` line counts only the accepted messages. `requeue` then fails with `Could not requeue <n> messages from <path> to <queue>` (exit status 1).
+When the queue rejects a message, `requeue` prints `Could not requeue <id>, code: <code>` for it. The `Requeued <n> messages` line counts only the accepted messages. `requeue` then fails with `[FAIL] Could not requeue <n> messages from <path> to <queue>` (exit status 1).
+
+When a whole send request fails (for example a network error, `AccessDenied` or `BatchEntryIdsNotDistinct`), `requeue` stops and fails with one line (exit status 1): `[FAIL] Could not requeue <n> messages from <path> to <queue>: <error> (<error class>). Sent the first <s> lines of <path> (<a> requeued, <r> rejected), resume from line <line>`. A re-run with the whole file sends the requeued messages again.
 
 For a message from a FIFO queue, `requeue` sends a new `MessageDeduplicationId` and keeps its `MessageGroupId`. So requeueing the same dump file twice delivers its messages twice.
 
@@ -106,11 +108,17 @@ Receives the messages of the source queue and sends them to the target queue.
 | `-n`, `--number` | all | The number of messages to move |
 | `-d`, `--delete` | `true` | Deletes the moved messages from the source queue. Use `--no-delete` to keep them |
 
-`--number` must be at least 1, else `mv` fails with `Number of messages must be at least 1, got <n>` before it receives any message. `mv` also looks up both queues before it receives any message, so a missing target queue fails without putting the source messages in flight.
+`--number` must be at least 1, else `mv` fails with `[FAIL] Number of messages must be at least 1, got <n>` before it receives any message. `mv` also looks up both queues before it receives any message, so a missing target queue fails without putting the source messages in flight.
 
-When the target queue rejects a message, `mv` prints `Could not requeue <id>, code: <code>` for it and does not delete it from the source queue. The `Moved <n> messages` line counts only the accepted messages. `mv` then prints `Could not move <n> messages, they stay in <source>` and exits with status 1.
+When the target queue rejects a message, `mv` prints `Could not requeue <id>, code: <code>` for it and does not delete it from the source queue. The `Moved <n> messages` line counts only the accepted messages. `mv` then prints `[FAIL] Could not move <n> messages, they stay in <source>` and exits with status 1.
 
-When a delete from the source queue fails, `mv` prints `Could not delete <id>, code: <code>, message: <message>, sender_fault: <sender_fault>` for each message, then `Could not delete <n> moved messages from <source>`, and exits with status 1.
+`mv` sends the messages in batches. With `--delete`, it deletes each accepted batch from the source queue right after the send. The messages that it does not move (rejected or not sent) are made visible again in the source queue at once. When that fails, `mv` prints `Could not release <id>, code: <code>, message: <message>` for each message, or `Could not release the messages that were not moved: <error> (<error class>)`.
+
+When a whole send request fails (for example a network error, `AccessDenied` or `BatchEntryIdsNotDistinct`), `mv` stops sending, prints `[FAIL] Could not move <n> messages from <source> to <target>, they stay in <source>: <error> (<error class>). Moved <m> messages before the error`, and exits with status 1.
+
+When a delete from the source queue fails, `mv` prints `Could not delete <id>, code: <code>, message: <message>, sender_fault: <sender_fault>` for each message, then `[FAIL] Could not delete <n> moved messages from <source>`, and exits with status 1.
+
+When a whole delete request fails, `mv` stops sending, because each further batch would then be in both queues. It prints `[FAIL] Could not delete moved messages from <source>: <error> (<error class>). Stopped, <n> messages were not sent, they stay in <source>. Moved <m> messages before the error`, then `[FAIL] Could not delete <k> moved messages from <source>`, and exits with status 1.
 
 For a message from a FIFO queue, `mv` sends a new `MessageDeduplicationId` and keeps its `MessageGroupId`.
 
