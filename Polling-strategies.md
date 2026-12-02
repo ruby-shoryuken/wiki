@@ -14,7 +14,7 @@ queues:
   - [queue3, 1]
 ```
 
-A queue weight starts at 1, and after every fetch returning messages, it gets increased one-by-one until it reaches the max weight. In this example, the max weight for `queue1` is 8.
+A queue weight starts at 1, and after every fetch returning messages, it gets increased one-by-one until it reaches the max weight. In this example, the max weight for `queue1` is 8. A fetch that returns no messages drops the weight back to 1.
 
 Supposing all queues are full of messages, how it would look like:
 
@@ -37,7 +37,7 @@ queues:
   - [queue3, 1]
 ```
 
-When a fetch returns no messages, Shoryuken pauses the queue for `delay` seconds (default `0`).
+When a fetch returns no messages, Shoryuken pauses the queue for `delay` seconds (default `0`). A FIFO queue can come back sooner: its pause ends when a message it returned before the pause finishes processing. With `delay: 0` there is no pause, but the weight reset still happens.
 
 ## StrictPriority
 
