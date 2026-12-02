@@ -63,13 +63,13 @@ Receives the messages of the queue and writes them to `<queue-name>-<date>.jsonl
 | `-p`, `--path` | `./` | The directory for the dump file |
 | `-d`, `--delete` | `true` | Deletes the dumped messages from the queue. Use `--no-delete` to keep them |
 
-`--number` must be at least 1, else `dump` fails with `Number of messages must be at least 1, got <n>`. `--path` must be an existing directory that you can write to and enter, else `dump` fails with `Path <path> is not a directory` or `Path <path> is not writable`. `dump` checks both before it receives any message.
+`--number` must be at least 1, else `dump` fails with `[FAIL] Number of messages must be at least 1, got <n>`. `--path` must be an existing directory that you can write to and enter, else `dump` fails with `[FAIL] Path <path> is not a directory` or `[FAIL] Path <path> is not writable`. `dump` checks both before it receives any message.
 
-If the dump file already exists, `dump` fails with `File <path> already exists`. A dump that fails or is stopped while it writes removes its file. Only a completed dump blocks the file name. So you can dump a queue only once per day into the same directory. Use another `--path` for a second dump.
+If the dump file already exists, `dump` fails with `[FAIL] File <path> already exists`. A dump that fails or is stopped while it writes removes its file. Only a completed dump blocks the file name. So you can dump a queue only once per day into the same directory. Use another `--path` for a second dump.
 
 Binary message attribute values are written in base64, with `"binary_value_encoding": "base64"` next to the value.
 
-When a delete from the queue fails, `dump` prints `Could not delete <id>, code: <code>, message: <message>, sender_fault: <sender_fault>` for each message. It keeps the dump file, then fails with `Could not delete <n> dumped messages from <queue>` (exit status 1).
+When a delete from the queue fails, `dump` prints `Could not delete <id>, code: <code>, message: <message>, sender_fault: <sender_fault>` for each message. It keeps the dump file, then fails with `[FAIL] Could not delete <n> dumped messages from <queue>` (exit status 1).
 
 An empty queue gives `Queue <name> is empty`, and no file is written.
 
@@ -108,7 +108,7 @@ Receives the messages of the source queue and sends them to the target queue.
 | `-n`, `--number` | all | The number of messages to move |
 | `-d`, `--delete` | `true` | Deletes the moved messages from the source queue. Use `--no-delete` to keep them |
 
-`--number` must be at least 1, else `mv` fails with `Number of messages must be at least 1, got <n>` before it receives any message. `mv` also looks up both queues before it receives any message, so a missing target queue fails without putting the source messages in flight.
+`--number` must be at least 1, else `mv` fails with `[FAIL] Number of messages must be at least 1, got <n>` before it receives any message. `mv` also looks up both queues before it receives any message, so a missing target queue fails without putting the source messages in flight.
 
 When the target queue rejects a message, `mv` prints `Could not requeue <id>, code: <code>` for it and does not delete it from the source queue. The `Moved <n> messages` line counts only the accepted messages. `mv` then prints `[FAIL] Could not move <n> messages, they stay in <source>` and exits with status 1.
 

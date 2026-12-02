@@ -21,7 +21,7 @@ kill -TTIN [shoryuken_pid]
 
 ## TSTP
 
-TSTP tells Shoryuken to shut down gracefully. It will stop sending any new requests to fetch from SQS, but will ensure that all the requests already sent will be processed.
+TSTP tells Shoryuken to shut down gracefully. It stops fetching from SQS and waits up to `timeout` for busy workers to finish.
 
 This signal does not exit Shoryuken, you still need to TERM for exiting the process.
 
@@ -31,15 +31,15 @@ kill -TSTP [shoryuken_pid]
 
 ## USR1
 
-USR1 tells Shoryuken to shut down gracefully. It will stop sending any new requests to fetch from SQS, but will ensure that all the requests already sent will be processed.
+USR1 tells Shoryuken to shut down gracefully. It stops fetching from SQS and waits up to `timeout` for busy workers to finish.
 
-Shoryuken exits with status 0 once everything is processed. When Shoryuken sent USR1 to itself after a fatal dispatch error (see [[Health Checks]]), it exits with status 1, so a process supervisor sees a crash.
+Shoryuken exits with status 0 once the graceful stop ends. When Shoryuken sent USR1 to itself after a fatal dispatch error (see [[Health Checks]]), it exits with status 1, so a process supervisor sees a crash.
 
 ```shell
 kill -USR1 [shoryuken_pid]
 ```
 
-The wait for busy workers in a graceful stop (USR1 and TSTP) is also limited by `timeout`: workers that do not finish within it are killed, so a hung worker cannot block the shutdown.
+In a graceful stop (USR1 and TSTP), workers that do not finish within `timeout` are killed, so a hung worker cannot block the shutdown.
 
 Before the `timeout` window starts, a graceful stop waits for a running `ReceiveMessage` call to return. With [[Long Polling]], that call takes up to the long poll wait (`wait_time_seconds`, or the queue's `ReceiveMessageWaitTimeSeconds` when Shoryuken sends none).
 
