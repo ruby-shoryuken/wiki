@@ -118,7 +118,7 @@ For a message from a FIFO queue, `mv` sends a new `MessageDeduplicationId` and k
 
 `dump` and `mv` delete the messages only after they have received all of them. Until then, the received messages are in flight. This has two effects:
 
-- A queue with more messages than the SQS in-flight limit (about 120,000 for a standard queue, 20,000 for a FIFO queue) cannot be drained in one run. Run the command again for the rest. No message is lost.
+- A queue with more messages than the SQS in-flight limit (about 120,000 messages, for both standard and FIFO queues) cannot be drained in one run. Run the command again for the rest. No message is lost.
 - On a FIFO queue, SQS returns no more messages of a message group while the group has messages in flight. So one run takes at most one receive (up to 10 messages) per message group. Run the command again until the queue is empty.
 
 A second `dump` of the same queue on the same day needs another `--path` (see [dump](#dump)).
