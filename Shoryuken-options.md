@@ -155,7 +155,7 @@ queues:
 
 If Shoryuken tries to fetch messages from `queue1` and it has no messages, Shoryuken will pause fetching from `queue1` for 25 seconds.
 
-Usually having a delay is more cost-efficient, but if you want to consume messages as soon as they get in the queue, keep `delay: 0` (default value) to stop pausing empty queues.
+Usually having a delay is more cost-efficient, but if you want to consume messages as soon as they get in the queue, keep `delay: 0` (default value) to stop pausing empty queues. With `WeightedRoundRobin`, an empty fetch still drops the queue weight back to 1, also with `delay: 0` (see [[Polling strategies]]).
 
 [Check the AWS SQS pricing page for more information](https://aws.amazon.com/sqs/pricing/).
 
