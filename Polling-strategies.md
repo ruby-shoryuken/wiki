@@ -88,3 +88,7 @@ end
 ```
 
 Set it by class name in `shoryuken.yml` (`polling_strategy: MyStrategy`), or pass the class to `Shoryuken.add_group('group1', 10, polling_strategy: MyStrategy)`.
+
+Shoryuken adds the options hash of the `QueueConfiguration` that `next_queue` returns (its second argument) to the SQS ReceiveMessage request for that fetch. Its keys replace the same keys from [[Receive Message options]]. A `max_number_of_messages` in it can only lower the batch size.
+
+Put only ReceiveMessage parameters in it, such as `wait_time_seconds` or `visibility_timeout`. Keep strategy data, such as a priority or a weight, in the strategy. Any other key makes every fetch fail, for example with `ArgumentError: unexpected value at params[:priority]`. After three retries this is a fatal dispatch error: the manager stops, and the `shoryuken` CLI process exits with status 1 (see [[Health Checks]]).
