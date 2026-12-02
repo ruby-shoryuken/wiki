@@ -9,6 +9,8 @@ Shoryuken traps the `INT`, `TERM`, `USR1`, `TSTP` and `TTIN` signals.
 
 When Shoryuken stops, a message that it has received but not started is made visible again at once, so another consumer can receive it.
 
+A stop kills the workers that are still busy after `timeout` and makes their messages visible again at once too. A killed worker that still runs, for example in a blocking call or with interrupts masked, keeps its message in flight until the visibility timeout. Shoryuken waits up to 1 second after the kill for killed workers to stop.
+
 ## TTIN
 
 TTIN tells Shoryuken to log the backtraces of all threads in the process. Use it to find a hung or slow worker.
@@ -19,7 +21,7 @@ kill -TTIN [shoryuken_pid]
 
 ## TSTP
 
-TSTP tells Shoryuken to shut down gracefully. It will stop sending any new requests to fetch from SQS, but will ensure that all the requests already sent will be processed (guaranteeing that no message stayed as non-visible on SQS).
+TSTP tells Shoryuken to shut down gracefully. It will stop sending any new requests to fetch from SQS, but will ensure that all the requests already sent will be processed.
 
 This signal does not exit Shoryuken, you still need to TERM for exiting the process.
 
@@ -29,7 +31,7 @@ kill -TSTP [shoryuken_pid]
 
 ## USR1
 
-USR1 tells Shoryuken to shut down gracefully. It will stop sending any new requests to fetch from SQS, but will ensure that all the requests already sent will be processed (guaranteeing that no message stayed as non-visible on SQS).
+USR1 tells Shoryuken to shut down gracefully. It will stop sending any new requests to fetch from SQS, but will ensure that all the requests already sent will be processed.
 
 Shoryuken exits with status 0 once everything is processed. When Shoryuken sent USR1 to itself after a fatal dispatch error (see [[Health Checks]]), it exits with status 1, so a process supervisor sees a crash.
 
@@ -43,9 +45,9 @@ Before the `timeout` window starts, a graceful stop waits for a running `Receive
 
 ## TERM
 
-TERM tells Shoryuken to hard shutdown within a `timeout`. Any processors that do not finish within the timeout are hard terminated. Shoryuken does not change the visibility of their messages, so these messages come back after their visibility timeout. TERM does not wait for a running `ReceiveMessage` call before the `timeout` starts: the call counts like a busy worker and is stopped when `timeout` ends. A TERM during a graceful stop (USR1 or TSTP) stops the process within `timeout` too, even while the graceful stop waits for a `ReceiveMessage` call. The timeout defaults to 8 seconds since all Heroku processes must exit within 10 seconds.
+TERM tells Shoryuken to hard shutdown within a `timeout`. Any processors that do not finish within the timeout are hard terminated. Their messages are made visible again at once, except for a killed worker that still runs. TERM does not wait for a running `ReceiveMessage` call before the `timeout` starts: the call counts like a busy worker and is stopped when `timeout` ends. A TERM during a graceful stop (USR1 or TSTP) stops the process within `timeout` too, even while the graceful stop waits for a `ReceiveMessage` call. The timeout defaults to 8 seconds since all Heroku processes must exit within 10 seconds.
 
-When a stop kills busy workers after `timeout`, Shoryuken logs a warning with their count, for example `Killing 2 busy workers after the 8s shutdown timeout; their messages come back after the visibility timeout`.
+When a stop kills busy workers after `timeout`, Shoryuken logs a warning with their count, for example `Killing 2 busy workers after the 8s shutdown timeout`. When killed workers still run 1 second after the kill, it logs a warning for each processing group with such messages, for example `1 message(s) of killed workers still running in group default stay in flight until their visibility timeout`.
 
 The `timeout` can be defined through the `-t` option or in the `-C shoryuken.yml` config by setting the `timeout: N` value.
 
