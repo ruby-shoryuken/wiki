@@ -21,6 +21,10 @@ Shoryuken::Client.queues('queue.fifo').send_message(
 )
 ```
 
+### ActiveJob adapters and group order
+
+To keep the order of jobs in a Message Group ID, enqueue them with the `:shoryuken` adapter. The `:shoryuken_concurrent_send` adapter sends each job asynchronously, so jobs of one group can reach SQS in a different order than they were enqueued. See [[Rails Integration Active Job]].
+
 ### Turning off automatic deduplication IDs
 
 Two sends of an identical body within the SQS 5-minute deduplication window get the same Message Deduplication ID, so SQS drops the second one. Each setting turns off one generated ID:
@@ -36,9 +40,11 @@ Shoryuken.active_job_fifo_message_deduplication = false
 
 Both default to `true`. An explicit `message_deduplication_id` is always used. With `fifo_message_deduplication = false`, give a `message_deduplication_id` yourself or enable `ContentBasedDeduplication` on the queue; for ActiveJob, this is needed only when both settings are `false`. With only `active_job_fifo_message_deduplication = false`, each ActiveJob enqueue still gets a SHA-256 hash of the full message body. The body includes the `job_id`, so distinct enqueues are not deduplicated.
 
-*Note:* If you are fetching from a FIFO queue and not using the batch option for workers, the fetcher will fetch a maximum of one message at a time, in order to ensure that the messages for a particular Message Group ID are executed in FIFO order ([see here](https://github.com/ruby-shoryuken/shoryuken/blob/17e9df8d80d86485c1b80ef4465350a8c40fa90d/lib/shoryuken/fetcher.rb#L62-L71)). It is better to keep `concurrency > 1` in this case, so that your worker can service jobs from other Message Group IDs at the same time.
+*Note:* If you are fetching from a FIFO queue and not using the batch option for workers, the fetcher will fetch a maximum of one message at a time, in order to ensure that the messages for a particular Message Group ID are executed in FIFO order ([see `fetcher.rb`](https://github.com/ruby-shoryuken/shoryuken/blob/main/lib/shoryuken/fetcher.rb)). It is better to keep `concurrency > 1` in this case, so that your worker can service jobs from other Message Group IDs at the same time.
 
-You might also consider using the `batch` option to fetch more messages at once, but process them in sequence. SQS will not release the next message for a particular Message Group ID unless the currently-received ones have been deleted. [See the AWS docs](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues.html#FIFO-queues-understanding-logic) (section entitled "Retrying multiple times") for more info.
+You might also consider using the [[batch|Worker options#batch]] option to fetch more messages at once, but process them in sequence. SQS will not release the next message for a particular Message Group ID unless the currently-received ones have been deleted. [See the AWS docs](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues.html#FIFO-queues-understanding-logic) (section entitled "Retrying multiple times") for more info.
+
+A batch can hold messages of several Message Group IDs. If the worker raises an error, `auto_delete` deletes no message of the batch, so every group in the batch stays blocked until the visibility timeout ends. Then SQS delivers all messages of the batch again, and the worker also processes again the messages of the other groups. For example, a batch holds messages of groups `a`, `b` and `c`, and one `b` message fails: all messages of the batch are processed again, and the next messages of group `c` wait until then. [[retry_intervals|Worker options#retry_intervals]] and [[auto_visibility_timeout|Worker options#auto_visibility_timeout]] do not apply to batch workers.
 
 ## Receiving messages
 
@@ -56,6 +62,15 @@ Shoryuken.sqs_client_receive_message_opts = {
 ```
 
 See [[Receive Message options]].
+
+### Jobs longer than the visibility timeout
+
+When a job runs longer than the visibility timeout, SQS makes its message visible again while the first run is still busy, and Shoryuken runs it again (see [[Best Practices|Best Practices#keep-the-visibility-timeout-longer-than-your-longest-job]]). The next messages of the same Message Group ID can then run and finish before the first run ends, so the group is no longer processed in order. This is SQS behaviour.
+
+To keep the message hidden while the job runs, either:
+
+- enable [[auto_visibility_timeout|Worker options#auto_visibility_timeout]] in the worker's `shoryuken_options`, so that Shoryuken extends the timeout while the job runs, or
+- set the queue's `VisibilityTimeout` above the worst-case run time of the job. `auto_visibility_timeout` does not apply to `batch: true` workers or to ActiveJob jobs: for them, use this fix.
 
 ## Failures and dead-letter queues
 
