@@ -65,7 +65,7 @@ See [[Receive Message options]].
 
 ### Jobs longer than the visibility timeout
 
-When a job runs longer than the visibility timeout, SQS makes its message visible again while the first run is still busy, and Shoryuken runs it again. The next messages of the same Message Group ID can then run and finish before the first run ends, so the group is no longer processed in order. This is SQS behaviour. To prevent it, enable [[auto_visibility_timeout|Worker options#auto_visibility_timeout]], or set the timeout the message is received with (a `visibility_timeout` in [[sqs_client_receive_message_opts|Receive Message options]], else the queue's `VisibilityTimeout`) above the worst-case run time of the job. See [[Best Practices|Best Practices#keep-the-visibility-timeout-longer-than-your-longest-job]].
+When a job runs longer than the visibility timeout, SQS makes its message visible again while the first run is still busy, and Shoryuken runs it again. The next messages of the same Message Group ID can then run and finish before the first run ends, so the group is no longer processed in order. This is SQS behaviour. To prevent it, enable [[auto_visibility_timeout|Worker options#auto_visibility_timeout]] (for Shoryuken workers without `batch: true`, not for ActiveJob jobs), or set the timeout the message is received with (a `visibility_timeout` in [[sqs_client_receive_message_opts|Receive Message options]], else the queue's `VisibilityTimeout`) above the worst-case run time of the job. See [[Best Practices|Best Practices#keep-the-visibility-timeout-longer-than-your-longest-job]].
 
 ## Failures and dead-letter queues
 
