@@ -8,12 +8,13 @@ For middleware and other configurations, you might want to create an initializer
 # config/initializers/shoryuken.rb
 
 Shoryuken.configure_server do |config|
-  # Replace Rails logger so messages are logged wherever Shoryuken is logging
+  # Replace the Rails and Active Job loggers so messages are logged wherever Shoryuken is logging
   # Note: this entire block is only run by the processor, so we don't overwrite
   #       the logger when the app is running as usual.
 
-  Rails.logger = Shoryuken::Logging.logger
+  Rails.logger = ActiveSupport::TaggedLogging.new(Shoryuken::Logging.logger)
   Rails.logger.level = Rails.application.config.log_level
+  ActiveJob::Base.logger = Rails.logger
 
   # config.server_middleware do |chain|
   #  chain.add Shoryuken::MyMiddleware
@@ -28,6 +29,8 @@ end
 ```
 
 *Note:* In the above case, since we are replacing the Rails logger, it's desired that this initializer runs before other initializers (in case they themselves use the logger). Since, by Rails conventions, initializers are executed in alphabetical order, this can be achieved by prepending the initializer filename with `00_` (assuming no other initializers alphabetically precede this one).
+
+*Note:* Setting `Rails.logger` does not change `ActiveJob::Base.logger`, so without the `ActiveJob::Base.logger` line the Active Job log lines (for example `Performing ...`) still go to the Rails log file. `ActiveSupport::TaggedLogging` keeps `Rails.logger.tagged` working: Shoryuken's logger is a plain `Logger` without it.
 
 ### Active Job Support
 
@@ -55,7 +58,7 @@ end
 
 *Note:* FIFO queues do not support per-message delays. A job with a delay on a FIFO queue, even a fraction of a second, raises `Shoryuken::Errors::FifoDelayNotSupportedError`. With `retry_on` on a FIFO queue, set `wait: 0`.
 
-*Note:* With the `:shoryuken` adapter, `perform_later` raises any error from the send to SQS when the enqueue is not deferred (see the end of this note). Examples: a queue that does not exist (`Shoryuken::Errors::QueueNotFoundError` or `Aws::SQS::Errors::QueueDoesNotExist`, depending on the SQS endpoint), or a job over the SQS message size limit (an AWS SDK error; Shoryuken does not check the size). The adapter does not raise `ActiveJob::EnqueueError`, so `successfully_enqueued?` stays `false` and `enqueue_error` stays `nil`. When ActiveJob defers the enqueue until the Active Record transaction commits (`enqueue_after_transaction_commit`), `perform_later` returns the job with `successfully_enqueued?` `true`, and the send and its error happen after the commit. `ShoryukenConcurrentSendAdapter` passes send errors to its error handler instead (see below).
+*Note:* With the `:shoryuken` adapter, `perform_later` raises any error from the send to SQS when the enqueue is not deferred (see the end of this note). Examples: a queue that does not exist (`Shoryuken::Errors::QueueNotFoundError` or `Aws::SQS::Errors::QueueDoesNotExist`, depending on the SQS endpoint), or a job over the SQS message size limit (an AWS SDK error; Shoryuken does not check the size). The adapter does not raise `ActiveJob::EnqueueError`, so `successfully_enqueued?` stays `false` and `enqueue_error` stays `nil`. When ActiveJob defers the enqueue until the Active Record transaction commits (`enqueue_after_transaction_commit`), `perform_later` returns the job with `successfully_enqueued?` `true`, and the send and its error happen after the commit. `ShoryukenConcurrentSendAdapter` passes send errors and serialization errors to its error handler instead (see below).
 
 *Note:* When a job leaves a Fiber scheduler set (`Fiber.set_scheduler`), after the job Shoryuken sets back the scheduler the thread had before the job and logs a warning. See [[Fibers Async]].
 
@@ -88,20 +91,28 @@ There is also a second option to use an async producer:
 config.active_job.queue_adapter = ActiveJob::QueueAdapters::ShoryukenConcurrentSendAdapter.new
 ```
 
-If you have a lot of jobs to produce, consider using the `ShoryukenConcurrentSendAdapter`. Another hint for quick job enqueuing for `ActiveRecord` objects is to use a query that only selects the `id`:
+If you have a lot of jobs to produce, consider using the `ShoryukenConcurrentSendAdapter`, but read how it differs from `:shoryuken` (see below). Another hint for quick job enqueuing for `ActiveRecord` objects is to use a query that only selects the `id`:
 
 ```ruby
 Rails.application.config.active_job.queue_adapter = ActiveJob::QueueAdapters::ShoryukenConcurrentSendAdapter.new
 MyModel.expensive_scope.select(:id).load.each { |obj| MyJob.perform_later(obj) }
 ```
 
-`ShoryukenConcurrentSendAdapter` sends each job to SQS in the background and returns at once. When Shoryuken stops, it waits for the sends that are still running, so jobs enqueued just before the stop (for example by a worker) reach SQS. This wait and the wait for busy workers together stay within `timeout` (see [[Signals]]). When the time runs out, Shoryuken logs `Timed out draining in-flight ActiveJob sends; some may not have been delivered`.
+`ShoryukenConcurrentSendAdapter` sends each job to SQS in the background and returns at once. When Shoryuken stops, it waits for the sends that are still running, so jobs enqueued just before the stop (for example by a worker) reach SQS. This wait and the wait for busy workers together stay within `timeout` (see [[Signals]]). When the time runs out, Shoryuken logs `Timed out draining in-flight ActiveJob sends; some may not have been delivered`. A job that stops at shutdown for [[ActiveJob Continuations]] sends its resume through this wait, and Shoryuken has already deleted the message the job was received from. If the time runs out before the resume is sent, the job is lost.
 
 To wait for the pending sends in your own shutdown sequence, call `wait_for_pending_sends`. It returns `true` when all sends finished, or `false` when the timeout (in seconds, optional) ran out first. A failed send counts as finished; it goes to the adapter's error handler, which by default logs a warning with the job class, the job ID, the queue and the error. The warning has the job arguments only when the job allows it with ActiveJob `log_arguments`.
+
+A process that does not run Shoryuken, such as a script, a rake task, `rails runner` or a console, does not wait: when it exits, it drops the sends that are still running, and nothing is logged. Call `wait_for_pending_sends` before such a process exits:
 
 ```ruby
 ActiveJob::Base.queue_adapter.wait_for_pending_sends(5)
 ```
+
+`ShoryukenConcurrentSendAdapter` also differs from `:shoryuken` in these ways:
+
+- It serializes the job on the send thread, after `perform_later` returns. An argument that you change after `perform_later` can change the job that is sent: `MyJob.perform_later(ids)` followed by `ids.clear` can send the job with an empty list. An argument that cannot be serialized does not raise: `perform_later` returns, and the `ActiveJob::SerializationError` goes to the error handler.
+- On a FIFO queue, it does not keep the order of the jobs in a message group: each job is sent separately on a thread pool, so SQS can get them in a different order. If the order matters, use `:shoryuken`. See [[FIFO Queues]].
+- `ActiveJob.perform_all_later` is synchronous: it uses the batch send of `:shoryuken`, and its errors do not go to the error handler. See [[Bulk Enqueuing]].
 
 #### Set SQS SendMessage parameters with `.set`
 
