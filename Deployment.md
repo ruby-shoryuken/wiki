@@ -55,7 +55,7 @@ Restart=on-failure
 WantedBy=multi-user.target
 ```
 
-Keep `TimeoutStopSec` above Shoryuken's `timeout`. Do not map `ExecReload` to USR1: USR1 makes Shoryuken exit (see [[Signals]]). When SQS still fails after the fetch retries (a fatal dispatch error, see [[Health Checks]]), Shoryuken exits with status 1, so `Restart=on-failure` restarts it. After a USR1, TERM or INT that you send, Shoryuken exits with status 0.
+Keep `TimeoutStopSec` more than 1 second above Shoryuken's `timeout` (see [Shutdown](#shutdown)). Do not map `ExecReload` to USR1: USR1 makes Shoryuken exit (see [[Signals]]). When SQS still fails after the fetch retries (a fatal dispatch error, see [[Health Checks]]), Shoryuken exits with status 1, so `Restart=on-failure` restarts it. After a USR1, TERM or INT that you send, Shoryuken exits with status 0.
 
 ## Shutdown
 
