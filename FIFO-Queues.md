@@ -1,4 +1,4 @@
-If you have a queue configured as a [FIFO Queue](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fifo-queues.html), Shoryuken will auto detect it, and just work ✨
+If you have a queue configured as a [FIFO Queue](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fifo-queues.html), Shoryuken detects it automatically.
 
 ## How does that work?
 

@@ -1,6 +1,6 @@
 ## Design your workers to be idempotent
 
-SQS provides [at-least-once message delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html) by default, which means each job you published could end up being delivered more than once by SQS. That's why it is very important that you design your workers to be idempotent (they should be aware that the job might be worked on or already completed by another worker). Shoryuken can NOT handle this case because different workers don't share the knowledge across different jobs so there is no way to detect the job duplication at shoryuken's level.
+SQS provides [at-least-once message delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html) by default, which means each job you published could end up being delivered more than once by SQS. Design your workers to be idempotent: they should be aware that the job might be worked on or already completed by another worker. Shoryuken cannot detect duplicate jobs, because different workers don't share knowledge across jobs.
 
 If idempotency is not an option in your application, have a look at [FIFO queues](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fifo-queues.html), they reduce the likelihood of duplicate jobs.
 
