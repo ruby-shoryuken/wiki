@@ -52,7 +52,7 @@ This guide covers the breaking changes and new features introduced in Shoryuken 
 
 ### New Error Class Hierarchy
 
-**Breaking:** Generic Ruby exceptions (`ArgumentError`, `RuntimeError`) have been replaced with domain-specific error classes under the `Shoryuken::Errors` module.
+**Breaking:** Generic Ruby exceptions (`ArgumentError`, `RuntimeError`) have been replaced with domain-specific error classes under the `Shoryuken::Errors` module. For a queue that does not exist, `Shoryuken::Errors::QueueNotFoundError` replaces the AWS SDK errors `Aws::SQS::Errors::NonExistentQueue` and `Aws::Errors::NoSuchEndpointError`, which 6.x re-raised.
 
 #### New Error Classes
 
@@ -74,7 +74,7 @@ All Shoryuken errors now inherit from `Shoryuken::Errors::BaseError`:
 ```ruby
 begin
   Shoryuken::Client.queues(queue_name)
-rescue ArgumentError => e
+rescue Aws::SQS::Errors::NonExistentQueue => e
   # Handle error
 end
 ```
@@ -88,6 +88,8 @@ rescue Shoryuken::Errors::QueueNotFoundError => e
   # Handle error
 end
 ```
+
+`QueueNotFoundError` is not an AWS SDK error, so a 6.x `rescue Aws::SQS::Errors::NonExistentQueue` or `rescue Aws::Errors::NoSuchEndpointError` no longer catches it.
 
 **Action Required:** Update your error handling to catch the new specific error classes. If you want to catch all Shoryuken errors, you can rescue `Shoryuken::Errors::BaseError`.
 
@@ -340,6 +342,8 @@ Search your codebase for error handling around Shoryuken operations:
 # Find potential error handling that needs updating
 grep -r "rescue ArgumentError" app/
 grep -r "rescue RuntimeError" app/
+grep -r "NonExistentQueue" app/
+grep -r "NoSuchEndpointError" app/
 ```
 
 Update to use the new error classes from `Shoryuken::Errors`.
