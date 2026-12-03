@@ -28,4 +28,4 @@ Shoryuken.configure_server do |config|
 end
 ```
 
-`body` is a Hash only when the worker parses JSON (`body_parser: :json`, as Active Job jobs do). It is a String for a worker without a `body_parser` and an Array for a `batch: true` worker.
+`body` is a Hash when the worker parses JSON (`body_parser: :json`, as Active Job jobs do). It is a String for a worker without a `body_parser` and an Array for a `batch: true` worker.
