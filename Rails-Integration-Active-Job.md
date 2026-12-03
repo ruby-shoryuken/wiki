@@ -1,6 +1,6 @@
 You can tell Shoryuken to load your Rails application by passing the `-R` or `--rails` flag to the `shoryuken` command.
 
-With `-R`, ActiveJob jobs in `app/jobs` need no `-r`. Classes that `include Shoryuken::Worker` load only when Rails eager loads (`config.eager_load = true`); otherwise require them with `-r`. See [[ERROR: No worker found for queue]].
+With `-R`, ActiveJob jobs in `app/jobs` need no `-r`. Without eager loading (`config.eager_load = true`), Shoryuken does not load classes that `include Shoryuken::Worker`, so they are not registered for their queues: require them with `-r`. See [[ERROR: No worker found for queue]].
 
 For middleware and other configurations, you might want to create an initializer:
 
