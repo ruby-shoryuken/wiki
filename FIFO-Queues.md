@@ -1,4 +1,4 @@
-If you have a queue configured as a [FIFO Queue](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues.html), Shoryuken will auto detect it, and just work ✨
+If you have a queue configured as a [FIFO Queue](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fifo-queues.html), Shoryuken detects it automatically.
 
 ## How does that work?
 
@@ -42,7 +42,7 @@ Both default to `true`. An explicit `message_deduplication_id` is always used. W
 
 *Note:* If you are fetching from a FIFO queue and not using the batch option for workers, the fetcher will fetch a maximum of one message at a time, in order to ensure that the messages for a particular Message Group ID are executed in FIFO order ([see `fetcher.rb`](https://github.com/ruby-shoryuken/shoryuken/blob/main/lib/shoryuken/fetcher.rb)). It is better to keep `concurrency > 1` in this case, so that your worker can service jobs from other Message Group IDs at the same time.
 
-You might also consider using the [[batch|Worker options#batch]] option to fetch more messages at once, but process them in sequence. SQS will not release the next message for a particular Message Group ID unless the currently-received ones have been deleted. [See the AWS docs](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues.html#FIFO-queues-understanding-logic) (section entitled "Retrying multiple times") for more info.
+You might also consider using the [[batch|Worker options#batch]] option to fetch more messages at once, but process them in sequence. SQS will not release the next message for a particular Message Group ID unless the currently-received ones have been deleted. [See the AWS docs](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-understanding-logic.html) (section entitled "Retrying multiple times") for more info.
 
 A batch can hold messages of several Message Group IDs. If the worker raises an error, `auto_delete` deletes no message of the batch, so every group in the batch stays blocked until the visibility timeout ends. Then SQS delivers all messages of the batch again, also those of the other groups (except the messages it moves to a dead-letter queue, see below). When the error matches the worker's [[non_retryable_exceptions|Worker options#non_retryable_exceptions]], Shoryuken deletes every message of the batch at once instead. For example, when a batch holds messages of groups `a`, `b` and `c` and one `b` message fails, the next messages of group `c` wait until the batch is delivered again. [[retry_intervals|Worker options#retry_intervals]] and [[auto_visibility_timeout|Worker options#auto_visibility_timeout]] do not apply to batch workers.
 

@@ -38,7 +38,7 @@ This guide covers the breaking changes and new features introduced in Shoryuken 
 
 ### Minimum Rails Version: 7.2
 
-**Breaking:** Shoryuken 7.0 requires Rails 7.2 or higher. Rails 7.0 and 7.1 reached end-of-life in April 2025.
+**Breaking:** Shoryuken 7.0 requires Rails 7.2 or higher. Rails 7.0 (April 2025) and 7.1 (October 2025) reached end-of-life.
 
 **Supported Rails versions:**
 
