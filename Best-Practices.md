@@ -17,5 +17,5 @@ Shoryuken's [[Timing middleware|Middleware#built-in-middleware]] can log a warni
 
 To keep the message hidden while the job runs, either:
 
-- set the visibility timeout above the worst-case run time of the job: the queue's `VisibilityTimeout`, or the `visibility_timeout` in [[Receive Message options]] when you set one there for the queue or its group, or
+- set the visibility timeout above the worst-case run time of the job (the `visibility_timeout` in [[Receive Message options]] when you set one there for the queue or its group, else the queue's `VisibilityTimeout`), or
 - enable [[auto_visibility_timeout|Worker options#auto_visibility_timeout]] in the worker's `shoryuken_options`, so that Shoryuken extends the timeout while the job runs. It does not apply to batch workers or to ActiveJob jobs: for them, use the first fix.
