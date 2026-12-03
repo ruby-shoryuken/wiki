@@ -26,7 +26,7 @@ The first enqueue to a queue does setup work that later calls skip:
 - When the app does not set `sqs_client`, the first SQS call builds the client with `Aws::SQS::Client.new`, and the AWS SDK looks up the credentials. When no earlier source in its credential chain has credentials, it tries the EC2 instance metadata service last. Outside EC2, that request waits for its timeout. Set the credentials explicitly: see [[Configure the AWS Client]].
 - Shoryuken looks up the queue URL by name (`GetQueueUrl`) and the queue attributes (`GetQueueAttributes`). It caches the queue object per process.
 
-To move this work to boot, call `Shoryuken::Client.queues('my_queue')` in an initializer. After the first call, each `perform_later` sends one `SendMessage` request, so if later calls are also slow, check the network path to SQS.
+To move this work to boot, call `Shoryuken::Client.queues('my_queue').fifo?` in an initializer. That makes both the `GetQueueUrl` and the `GetQueueAttributes` calls. After that, each `perform_later` sends one `SendMessage` request, so if later calls are also slow, check the network path to SQS.
 
 ## Why does enqueuing fail with "The specified queue default does not exist"?
 
