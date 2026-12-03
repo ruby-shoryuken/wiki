@@ -26,8 +26,10 @@ jobs:
 
       - name: Sync to GitHub wiki
         run: |
-          # Copy all markdown files to GitHub wiki
-          rsync -av --delete wiki-repo/*.md github-wiki/ --exclude .git
+          # Mirror the top-level markdown files to the GitHub wiki: a directory source plus include/exclude
+          # filters, so --delete also removes pages renamed or removed in this repo (a *.md glob source
+          # deletes nothing). .git and non-markdown files in the wiki checkout are left alone.
+          rsync -av --delete --exclude '.git/' --include '*.md' --exclude '*' wiki-repo/ github-wiki/
 
           cd github-wiki
 
