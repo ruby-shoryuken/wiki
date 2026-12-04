@@ -54,13 +54,13 @@ YourJob.perform_later(resource.id)
 Make sure it's located in `config/shoryuken.yml`. This will be used by the worker to consume and process the messages sent to the queue in SQS.
 
 ```yaml
-concurrency: 15  # keep max_connections (pool before Rails 8.1) at least this large
+concurrency: 15  # keep the database pool (max_connections or pool) at least this large
 queues:
   - [name_of_your_queue_in_sqs, 1]
   - [<%= ENV['OTHER_QUEUE'] %>, 1]
 ```
 
-A new Rails app has a database pool of 5 (from `RAILS_MAX_THREADS`), so raise it in `config/database.yml`. See [[concurrency|Shoryuken options#concurrency]].
+A new Rails app sets the pool to `RAILS_MAX_THREADS`, or 5 when it is not set, so raise it in `config/database.yml`. See [[concurrency|Shoryuken options#concurrency]].
 
 You can use [dotenv](https://github.com/bkeepers/dotenv) to setup your environment variables.
 
