@@ -186,7 +186,12 @@ This is mostly an internal change, but if you were directly accessing these inte
 
 **Breaking:** The ActiveJob wrapper class was renamed from `ActiveJob::QueueAdapters::ShoryukenAdapter::JobWrapper` to `Shoryuken::ActiveJob::JobWrapper` ([#902](https://github.com/ruby-shoryuken/shoryuken/pull/902)).
 
-Each ActiveJob message carries this class name in its `shoryuken_class` message attribute. The 6.x class does not exist in 7.0, and the 7.0 class does not exist in 6.x. So 7.0 workers do not process ActiveJob messages enqueued by 6.x, and 6.x workers do not process ActiveJob messages enqueued by 7.0. The worker logs `No worker found for <queue>` and does not delete the message, so the job does not run. See [[What happens to the message|ERROR: No worker found for queue#what-happens-to-the-message]].
+Each ActiveJob message carries this class name in its `shoryuken_class` message attribute. The 6.x class does not exist in 7.0, and the 7.0 class does not exist in 6.x. So a worker of one version cannot use the name in a message enqueued by the other version, and falls back to the worker registered for the queue (see [[Worker registry]]):
+
+- When no worker is registered for the queue, the worker logs `No worker found for <queue>` and does not delete the message, so the job does not run. See [[What happens to the message|ERROR: No worker found for queue#what-happens-to-the-message]].
+- When a worker is registered for the queue, that worker gets the message.
+
+So some old jobs can run while others do not. Old jobs that run do not show that the drain below is unnecessary.
 
 **Action Required:** Drain the ActiveJob queues before you deploy 7.0 or roll back to 6.x, and do not run both versions side by side. See [Drain the ActiveJob Queues Before You Deploy](#9-drain-the-activejob-queues-before-you-deploy).
 
@@ -412,7 +417,7 @@ Test in a staging environment before deploying to production.
 
 ### 9. Drain the ActiveJob Queues Before You Deploy
 
-6.x and 7.0 do not process each other's ActiveJob messages (see [ActiveJob Wrapper Class Renamed](#activejob-wrapper-class-renamed)). Before you deploy 7.0:
+6.x and 7.0 cannot reliably process each other's ActiveJob messages (see [ActiveJob Wrapper Class Renamed](#activejob-wrapper-class-renamed)). Before you deploy 7.0:
 
 1. Stop enqueuing ActiveJob jobs with 6.x.
 2. Let the 6.x workers process the ActiveJob queues until they are empty, including delayed and in-flight messages.
