@@ -11,6 +11,8 @@ This guide covers the breaking changes and new features introduced in Shoryuken 
     - [FIFO Queue Delay Validation](#fifo-queue-delay-validation)
     - [Core Class Extensions Removed](#core-class-extensions-removed)
     - [Concurrent-Ruby Replaced](#concurrent-ruby-replaced)
+    - [ActiveJob Wrapper Class Renamed](#activejob-wrapper-class-renamed)
+    - [ActiveJob Require Paths Changed](#activejob-require-paths-changed)
 - [New Features](#new-features)
     - [Bulk ActiveJob Enqueuing](#bulk-activejob-enqueuing)
     - [ActiveJob Continuations Support](#activejob-continuations-support)
@@ -179,6 +181,29 @@ This is mostly an internal change, but if you were directly accessing these inte
 **Note:** The `concurrent-ruby` gem is still a dependency and used for other purposes (like the thread pool executor).
 
 **Action Required:** If you were accessing Shoryuken's internal concurrent data structures (unlikely for most users), update your references to use the new helper classes.
+
+### ActiveJob Wrapper Class Renamed
+
+**Breaking:** The ActiveJob wrapper class was renamed from `ActiveJob::QueueAdapters::ShoryukenAdapter::JobWrapper` to `Shoryuken::ActiveJob::JobWrapper` ([#902](https://github.com/ruby-shoryuken/shoryuken/pull/902)).
+
+Each ActiveJob message carries this class name in its `shoryuken_class` message attribute. The 6.x class does not exist in 7.0, and the 7.0 class does not exist in 6.x. So a worker of one version cannot use the name in a message enqueued by the other version, and falls back to the worker registered for the queue (see [[Worker registry]]):
+
+- When no worker is registered for the queue, the worker logs `No worker found for <queue>` and does not delete the message, so the job does not run. See [[What happens to the message|ERROR: No worker found for queue#what-happens-to-the-message]].
+- When a worker is registered for the queue, that worker gets the message.
+
+**Action Required:** Drain the ActiveJob queues before you deploy 7.0 or roll back to 6.x, even when some old jobs still run, and do not run both versions side by side. See [Drain the ActiveJob Queues Before You Deploy](#9-drain-the-activejob-queues-before-you-deploy).
+
+### ActiveJob Require Paths Changed
+
+**Breaking:** The ActiveJob adapter files moved to Rails-compliant paths ([#902](https://github.com/ruby-shoryuken/shoryuken/pull/902)). A `require` of an old path raises `LoadError` on 7.0.
+
+| 6.x path | 7.0 path |
+| --- | --- |
+| `shoryuken/extensions/active_job_adapter` | `active_job/queue_adapters/shoryuken_adapter` |
+| `shoryuken/extensions/active_job_concurrent_send_adapter` | `active_job/queue_adapters/shoryuken_concurrent_send_adapter` |
+| `shoryuken/extensions/active_job_extensions` | `active_job/extensions` |
+
+**Action Required:** If your code requires one of the old paths, replace it with the new path.
 
 ## New Features
 
@@ -368,7 +393,15 @@ Search for and remove any references:
 grep -r "Shoryuken::Shutdown" app/
 ```
 
-### 7. Test Your Application
+### 7. Update ActiveJob Require Paths (if applicable)
+
+Search for requires of the old paths and replace them with the new ones (see [ActiveJob Require Paths Changed](#activejob-require-paths-changed)):
+
+```shell
+grep -r "shoryuken/extensions" app/ config/ lib/
+```
+
+### 8. Test Your Application
 
 Run your test suite to identify any issues:
 
@@ -380,7 +413,17 @@ bundle exec rake test
 
 Test in a staging environment before deploying to production.
 
-### 8. Optional: Enable CurrentAttributes Persistence
+### 9. Drain the ActiveJob Queues Before You Deploy
+
+6.x and 7.0 cannot reliably process each other's ActiveJob messages (see [ActiveJob Wrapper Class Renamed](#activejob-wrapper-class-renamed)). Before you deploy 7.0:
+
+1. Stop enqueuing ActiveJob jobs with 6.x.
+2. Let the 6.x workers process the ActiveJob queues until they are empty, including delayed and in-flight messages.
+3. Stop the 6.x workers, then deploy 7.0 to all workers and producers.
+
+Do not run 6.x and 7.0 workers or producers side by side, for example in a rolling deploy. Before you roll back from 7.0 to 6.x, follow the same steps with the versions swapped.
+
+### 10. Optional: Enable CurrentAttributes Persistence
 
 If you want to use CurrentAttributes persistence:
 
@@ -390,7 +433,7 @@ require 'shoryuken/active_job/current_attributes'
 Shoryuken::ActiveJob::CurrentAttributes.persist('YourApp::Current')
 ```
 
-### 9. Optional: Use Bulk Enqueuing
+### 11. Optional: Use Bulk Enqueuing
 
 Update code that enqueues multiple jobs to use `perform_all_later` (Rails 7.1+):
 
@@ -417,5 +460,6 @@ Shoryuken 7.0 modernizes the codebase with Ruby 3.2+ and Rails 7.2+ support, int
 1. Upgrade Ruby to 3.2+ and Rails to 7.2+
 2. Update error handling to use new error classes
 3. Fix FIFO queue delay configurations (if applicable)
+4. Drain the ActiveJob queues before you deploy 7.0
 
 Happy upgrading!
