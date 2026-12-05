@@ -191,9 +191,7 @@ Each ActiveJob message carries this class name in its `shoryuken_class` message 
 - When no worker is registered for the queue, the worker logs `No worker found for <queue>` and does not delete the message, so the job does not run. See [[What happens to the message|ERROR: No worker found for queue#what-happens-to-the-message]].
 - When a worker is registered for the queue, that worker gets the message.
 
-So some old jobs can run while others do not. Old jobs that run do not show that the drain below is unnecessary.
-
-**Action Required:** Drain the ActiveJob queues before you deploy 7.0 or roll back to 6.x, and do not run both versions side by side. See [Drain the ActiveJob Queues Before You Deploy](#9-drain-the-activejob-queues-before-you-deploy).
+**Action Required:** Drain the ActiveJob queues before you deploy 7.0 or roll back to 6.x, even when some old jobs still run, and do not run both versions side by side. See [Drain the ActiveJob Queues Before You Deploy](#9-drain-the-activejob-queues-before-you-deploy).
 
 ### ActiveJob Require Paths Changed
 
