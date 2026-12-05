@@ -93,7 +93,7 @@ To list its options: `shoryuken help check`.
 
 ## Option validation
 
-When `shoryuken start` or `shoryuken check` loads its options, it checks the merged result of the configuration file and the CLI options, before it loads queues and workers. With `-R`, it also checks the options that Rails initializers set. It does not check options set in a `-r` file, which loads after the check, or groups and queues added with `Shoryuken.add_group` and `Shoryuken.add_queue`. After it requires the workers, it checks that each `polling_strategy` name resolves to a class, also in groups added with `add_group` (see [Check the configuration](#check-the-configuration)).
+When `shoryuken start` or `shoryuken check` loads its options, it checks the merged result of the configuration file and the CLI options, before it loads queues and workers. With `-R`, it also checks the options that Rails initializers set. It does not check options set in a `-r` file, which loads after the check, the other values passed to `Shoryuken.add_group`, or queues added with `Shoryuken.add_queue`. Only the `polling_strategy` names are checked later, after the workers are required: the one of each group, also a group added with `add_group`, and the global one when `queues` is set, also from a `-r` file (see [Check the configuration](#check-the-configuration)).
 
 An invalid value raises `Shoryuken::Errors::InvalidConfigurationError`, and the process stops before it processes messages. `shoryuken start` prints it to stderr as `[FAIL] <message> (<error class>)`, without a backtrace, and exits with status 1. The error names each invalid option by its key path, with its message. Inside a group, the key path is `groups.<name>.<key>`, for example `groups.critical.concurrency`.
 

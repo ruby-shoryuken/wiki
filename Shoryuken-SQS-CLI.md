@@ -12,7 +12,7 @@ The `shoryuken sqs` commands manage SQS queues from the command line. To list th
 
 An unknown command, an unknown option or an extra argument prints an error, for example `Could not find command "bogus"`, `Unknown switches "--bogus"` or `ERROR: "shoryuken sqs ls" was called with arguments ["a", "b"]`, and exits with status 1. See [[CLI options|Shoryuken options#cli-options]] in [[Shoryuken options]].
 
-The commands print their `[FAIL]` lines to stderr, in red when stderr is a terminal.
+The commands print their `[FAIL]` lines to stderr, in red when stderr is a terminal, unless `NO_COLOR` is set (not empty) or `TERM` is `dumb`.
 
 ## Queue names and the endpoint
 
