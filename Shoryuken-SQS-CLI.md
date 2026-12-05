@@ -12,6 +12,8 @@ The `shoryuken sqs` commands manage SQS queues from the command line. To list th
 
 An unknown command, an unknown option or an extra argument prints an error, for example `Could not find command "bogus"`, `Unknown switches "--bogus"` or `ERROR: "shoryuken sqs ls" was called with arguments ["a", "b"]`, and exits with status 1. See [[CLI options|Shoryuken options#cli-options]] in [[Shoryuken options]].
 
+The commands print their `[FAIL]` lines to stderr, in red when stderr is a terminal.
+
 ## Queue names and the endpoint
 
 The commands take a queue name, not a queue URL. Shoryuken looks up the URL of the name. In `dump`, `requeue`, `mv`, `purge` and `delete`, an unknown name fails with `[FAIL] The specified queue <name> does not exist` and exit status 1, on SQS and on ElasticMQ.
