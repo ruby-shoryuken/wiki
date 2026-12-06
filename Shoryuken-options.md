@@ -68,7 +68,7 @@ shoryuken check -R -C config/shoryuken.yml
 It loads the Rails application (with `-R`), the configuration file and the CLI options, validates the options, requires the workers and checks that each queue exists in SQS. Because it calls SQS for each queue, it needs the same AWS credentials, region and access as `start`.
 
 - When the setup is valid, it prints `Configuration OK` and exits with status 0.
-- On a failure below, it prints `[FAIL]` followed by the problem, without a backtrace, and exits with status 1.
+- On a failure below, it prints `[FAIL]` followed by the problem to stderr, without a backtrace, and exits with status 1. When stderr is a terminal, the `[FAIL]` line is red, unless `NO_COLOR` is set (not empty) or `TERM` is `dumb`.
 - On any other error, for example a `NameError` in a worker file, it prints the Ruby error with its backtrace and exits with status 1.
 
 It fails with `[FAIL]` on:
@@ -77,7 +77,7 @@ It fails with `[FAIL]` on:
 - An invalid option value (see [Option validation](#option-validation))
 - `-d` without `-L`
 - A `-r` path that does not exist
-- A `polling_strategy` name that resolves to no class: in a group, or the global `polling_strategy` when `queues` is set (see [[Polling strategies]])
+- A `polling_strategy` name that resolves to no class: in a group, also one added with `Shoryuken.add_group` (`[FAIL] groups.<group>.polling_strategy ...`), or the global `polling_strategy` when `queues` is set (see [[Polling strategies]])
 - An unknown worker option key, or an unsupported `body_parser` value even when it comes from `Shoryuken.default_worker_options` (see [[Worker options]])
 - A queue that does not exist
 - Missing AWS credentials or region
@@ -93,7 +93,7 @@ To list its options: `shoryuken help check`.
 
 ## Option validation
 
-When `shoryuken start` or `shoryuken check` loads its options, it checks the merged result of the configuration file and the CLI options, before it loads queues and workers. With `-R`, it also checks the options that Rails initializers set. It does not check options set in a `-r` file, which loads after the check, or groups and queues added with `Shoryuken.add_group` and `Shoryuken.add_queue`.
+When `shoryuken start` or `shoryuken check` loads its options, it checks the merged result of the configuration file and the CLI options, before it loads queues and workers. With `-R`, it also checks the options that Rails initializers set. It does not check options set in a `-r` file (the file loads after the check), values passed to `Shoryuken.add_group` other than `polling_strategy`, or queues added with `Shoryuken.add_queue`. After it requires the workers, it checks the `polling_strategy` of each group and, when `queues` is set, the global one, also when set in a `-r` file or passed to `add_group` (see [Check the configuration](#check-the-configuration)).
 
 An invalid value raises `Shoryuken::Errors::InvalidConfigurationError`, and the process stops before it processes messages. `shoryuken start` prints it to stderr as `[FAIL] <message> (<error class>)`, without a backtrace, and exits with status 1. The error names each invalid option by its key path, with its message. Inside a group, the key path is `groups.<name>.<key>`, for example `groups.critical.concurrency`.
 
