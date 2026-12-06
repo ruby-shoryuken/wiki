@@ -160,7 +160,7 @@ shoryuken_options retry_intervals: [300, 1200, 3600] # 5.minutes, 20.minutes and
 shoryuken_options retry_intervals: ->(attempts) { calculate_next_attempt_interval(attempts) }
 ```
 
-`attempts` is the message's `ApproximateReceiveCount`. With an array, the first failure uses the first interval, the second failure the second one, and so on. When the attempts outnumber the intervals, Shoryuken uses the last interval. A lambda that returns `nil` (or `false`) does not retry the message with a backoff: it becomes visible again after the queue's visibility timeout. A lambda that raises is handled the same way: Shoryuken logs `retry_intervals raised for <message id>: <error class>: <message>` and raises the worker's error again.
+`attempts` is the message's `ApproximateReceiveCount`. With an array, the first failure uses the first interval, the second failure the second one, and so on. When the attempts outnumber the intervals, Shoryuken uses the last interval. A lambda that returns `nil` (or `false`) does not retry the message with a backoff: it becomes visible again after the visibility timeout it was received with. That is the queue's `VisibilityTimeout`, or the `visibility_timeout` in [[Receive Message options]] when one is set for the queue or its group. A lambda that raises is handled the same way: Shoryuken logs `retry_intervals raised for <message id>: <error class>: <message>` and raises the worker's error again.
 
 A failure that is retried with backoff is logged and does not reach [[exception_handlers|Shoryuken options#exception_handlers]].
 
