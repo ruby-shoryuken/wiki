@@ -31,7 +31,7 @@ Some options available in the configuration file are not available in the CLI (f
 | `-D, --delay SECONDS` | Seconds to pause fetching from an empty queue |
 | `-L, --logfile FILE` | Path to the log file |
 | `-P, --pidfile FILE` | Path to the PID file |
-| `-d, --daemon` | Daemonize the process (requires `--logfile`) |
+| `-d, --daemon` | Daemonize the process. Needs a log file, from `-L` or `logfile` in the configuration file (see [Daemon mode](#daemon-mode)) |
 | `-v, --verbose` | Print more verbose output (debug log level) |
 
 Examples:
@@ -75,7 +75,7 @@ It fails with `[FAIL]` on:
 
 - A missing or malformed configuration file
 - An invalid option value (see [Option validation](#option-validation))
-- `-d` without `-L`
+- Daemon mode (`-d` or `daemon: true`) without a log file (`-L` or `logfile`)
 - A `-r` path that does not exist
 - A `polling_strategy` name that resolves to no class: in a group, also one added with `Shoryuken.add_group` (`[FAIL] groups.<group>.polling_strategy ...`), or the global `polling_strategy` when `queues` is set (see [[Polling strategies]])
 - An unknown key passed to `shoryuken_options`, or an unsupported `body_parser` value even when it comes from `Shoryuken.default_worker_options` (see [[Worker options]])
@@ -90,6 +90,12 @@ It fails with `[FAIL]` on:
 On `start`, the last three are only log warnings.
 
 To list its options: `shoryuken help check`.
+
+### Daemon mode
+
+In daemon mode (`-d` or `daemon: true`), `shoryuken start` checks the option values, and that a log file is set (`-L` or `logfile`), before it forks. Without `-r` or `require` in the configuration file, it also loads the queues and workers before the fork, so a queue that does not exist or a `polling_strategy` that resolves to no class fails there too. On such a failure, it prints `[FAIL] <message> (<error class>)` to stderr and exits with status 1.
+
+With `-r` or `require`, the queues and workers load after the fork: the `shoryuken start` command exits with status 0, and their errors go only to the log file.
 
 ## Option validation
 
@@ -233,6 +239,8 @@ See [[Processing Groups]].
 logfile: log/shoryuken.log
 pidfile: tmp/pids/shoryuken.pid
 ```
+
+When the process exits, it deletes the pidfile if the file still holds its process ID. A pidfile that a restarted process has written is kept. After a `KILL`, the file stays.
 
 ### aws
 
