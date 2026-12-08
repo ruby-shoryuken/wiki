@@ -32,7 +32,6 @@ mkdir -m 777 -p $PID_DIR
 if [ -f $PID_DIR/shoryuken.pid ]
 then
   kill -TERM `cat $PID_DIR/shoryuken.pid` || echo "The shoryuken process was not running."
-  rm -rf $PID_DIR/shoryuken.pid
 fi
 
 sleep 10
@@ -95,7 +94,6 @@ files:
       if [ -f $PID_DIR/shoryuken.pid ]
       then
         kill -TERM `cat $PID_DIR/shoryuken.pid` || echo "The shoryuken process was not running."
-        rm -rf $PID_DIR/shoryuken.pid
       fi
 
       sleep 10
