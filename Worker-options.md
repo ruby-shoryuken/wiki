@@ -31,7 +31,13 @@ This applies to worker options only. An unknown global or group key only logs a 
 Shoryuken.default_worker_options.merge!('auto_delete' => true, 'body_parser' => :json)
 ```
 
-A worker that calls `shoryuken_options` takes a copy of the defaults merged with its own options at that moment. Later changes to `default_worker_options` do not reach it. A subclass takes its parent's options instead: when it calls `shoryuken_options`, its options are merged into the parent's copy; when it does not, it uses the parent's copy. A worker reads the current defaults only when neither it nor a parent class called `shoryuken_options`. So set the defaults before the worker classes load, for example in the initializer or configuration file that runs before the workers are required.
+When a worker class calls `shoryuken_options`, it takes a copy of the options at that moment. Later changes to `default_worker_options` do not reach that copy. The options a worker uses:
+
+- Neither the worker nor a parent class called `shoryuken_options`: the current defaults.
+- The worker called it: its copy, made from its parent's copy when a parent class called it, otherwise from the defaults.
+- Only a parent class called it: the parent's copy.
+
+So set the defaults before the worker classes load, for example in a Rails initializer (with `-R`) or in a `-r` file before it requires the workers.
 
 An unknown key in `default_worker_options` is not reported: [Option validation](#option-validation) checks only the keys passed to `shoryuken_options` and the merged `body_parser` value.
 
