@@ -21,7 +21,7 @@ You can also set it per queue. A queue entry replaces the group entry; the two a
 Shoryuken.sqs_client_receive_message_opts['queue-name'] = { wait_time_seconds: 20 }
 ```
 
-`max_number_of_messages` can only lower the batch size. Shoryuken fetches at most 10 messages, and 1 for a FIFO queue without `batch: true`. For a worker without `batch: true`, it also fetches no more than the free processors. Shoryuken always sets `attribute_names` and `message_attribute_names` to `All`.
+`max_number_of_messages` can only lower the batch size. Shoryuken fetches at most 10 messages, and 1 for a FIFO queue without `batch: true`. For a worker without `batch: true`, it also fetches no more than the free processors. By default, Shoryuken sets `attribute_names` and `message_attribute_names` to `All`, and values for them set here have no effect. The options of the `QueueConfiguration` that a custom polling strategy returns can replace them for that ReceiveMessage request (see [[Polling strategies]]).
 
 A `visibility_timeout` set here is also the timeout that [[auto_visibility_timeout|Worker options#auto_visibility_timeout]] extends a message by. Without one, it uses the queue's `VisibilityTimeout`.
 
