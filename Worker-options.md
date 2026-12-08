@@ -34,7 +34,7 @@ Shoryuken.default_worker_options.merge!('auto_delete' => true, 'body_parser' => 
 When a worker class calls `shoryuken_options`, it takes a copy of the options at that moment. Later changes to `default_worker_options` do not reach that copy. The options a worker uses:
 
 - Neither the worker nor a parent class called `shoryuken_options`: the current defaults.
-- The worker called it: its copy, made from its parent's copy when a parent class called it, otherwise from the defaults.
+- The worker called it: its copy, which is its own options merged into its parent's copy when a parent class called it, otherwise into the defaults.
 - Only a parent class called it: the parent's copy.
 
 So set the defaults before the worker classes load, for example in a Rails initializer (with `-R`) or in a `-r` file before it requires the workers.
