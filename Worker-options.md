@@ -21,6 +21,20 @@ The known worker option keys are [`queue`](#queue), `delete` (an alias of [`auto
 
 This applies to worker options only. An unknown global or group key only logs a warning (see [[Option validation|Shoryuken options#option-validation]] in [[Shoryuken options]]). For what to check before you upgrade, see [[Upgrading to 7.0]].
 
+## Default worker options
+
+`Shoryuken.default_worker_options` is a Hash of defaults for `shoryuken_options`. The built-in defaults are `queue` `'default'`, `delete` `false`, `auto_delete` `false`, `auto_visibility_timeout` `false`, `retry_intervals` `nil` and `batch` `false`.
+
+```ruby
+# config/initializers/shoryuken.rb, which runs before the workers load
+# String keys, as in the built-in defaults
+Shoryuken.default_worker_options.merge!('auto_delete' => true, 'body_parser' => :json)
+```
+
+A worker that calls `shoryuken_options` takes a copy of the defaults merged with its own options at that moment. Later changes to `default_worker_options` do not reach it. A worker that does not call `shoryuken_options` reads the current defaults. So set the defaults before the worker classes load, for example in the initializer or configuration file that runs before the workers are required.
+
+An unknown key in `default_worker_options` is not reported: [Option validation](#option-validation) checks only the keys passed to `shoryuken_options` and the merged `body_parser` value.
+
 ## Options
 
 ### queue

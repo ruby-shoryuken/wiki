@@ -78,7 +78,7 @@ It fails with `[FAIL]` on:
 - `-d` without `-L`
 - A `-r` path that does not exist
 - A `polling_strategy` name that resolves to no class: in a group, also one added with `Shoryuken.add_group` (`[FAIL] groups.<group>.polling_strategy ...`), or the global `polling_strategy` when `queues` is set (see [[Polling strategies]])
-- An unknown worker option key, or an unsupported `body_parser` value even when it comes from `Shoryuken.default_worker_options` (see [[Worker options]])
+- An unknown key passed to `shoryuken_options`, or an unsupported `body_parser` value even when it comes from `Shoryuken.default_worker_options` (see [[Worker options]])
 - A queue that does not exist
 - Missing AWS credentials or region
 - No queues: `No queues supplied`
