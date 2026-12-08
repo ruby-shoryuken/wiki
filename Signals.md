@@ -11,6 +11,8 @@ When Shoryuken stops, a message that it has received but not started is made vis
 
 A stop kills the workers that are still busy after `timeout` and makes their messages visible again at once too. A killed worker that still runs, for example in a blocking call or with interrupts masked, keeps its message in flight until the visibility timeout. Shoryuken waits up to 1 second for such a worker to stop, so the stop can end up to 1 second after `timeout`, plus the request that releases the messages.
 
+When Shoryuken fails to make a message visible again, the message stays in flight until its visibility timeout. Shoryuken logs the failure as an error and the stop goes on. The log line is `Failed to release message <id>: <code>: <message>`, or `Failed to release <n> messages of <queue_url>: <error>` when the whole request fails.
+
 ## TTIN
 
 TTIN tells Shoryuken to log the backtraces of all threads in the process. Use it to find a hung or slow worker.
