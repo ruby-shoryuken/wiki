@@ -1,7 +1,5 @@
 Shoryuken traps the `INT`, `TERM`, `USR1`, `TSTP` and `TTIN` signals.
 
-`shoryuken start` traps these signals again after it loads the application (Rails or the `-r` files). A handler that a gem or initializer sets for one of them while the application loads does not run: TERM and INT still stop Shoryuken as described below. For each replaced handler, Shoryuken logs a warning that names where the handler was defined, for example `TERM handler was replaced while loading the application (by <file>:<line>); Shoryuken restored its own`. For a handler without a source location, such as the String in `trap('TERM', 'IGNORE')`, the warning names the handler instead: `(with "IGNORE")`.
-
 | Signal | Effect | Process exits |
 | -------- | -------- | --------------- |
 | `TTIN` | Logs the backtraces of all threads | No |
@@ -14,6 +12,8 @@ When Shoryuken stops, a message that it has received but not started is made vis
 A stop kills the workers that are still busy after `timeout` and makes their messages visible again at once too. A killed worker that still runs, for example in a blocking call or with interrupts masked, keeps its message in flight until the visibility timeout. Shoryuken waits up to 1 second for such a worker to stop, so the stop can end up to 1 second after `timeout`, plus the request that releases the messages.
 
 When Shoryuken fails to make a message visible again, the message stays in flight until its visibility timeout. Shoryuken logs the failure as an error and the stop goes on. The log line is `Failed to release message <id>: <code>: <message>`, or `Failed to release <n> messages of <queue_url>: <error>` when the whole request fails.
+
+`shoryuken start` traps these five signals again after it loads the application (Rails or the `-r` files). A handler that a gem or initializer sets for one of them while the application loads does not run: TERM and INT still stop Shoryuken as described below. For each replaced handler, Shoryuken logs a warning that names where the handler was defined, for example `TERM handler was replaced while loading the application (by <file>:<line>); Shoryuken restored its own`. For a handler without a source location, such as the String in `trap('TERM', 'IGNORE')`, the warning names the handler instead: `(with "IGNORE")`.
 
 ## TTIN
 
