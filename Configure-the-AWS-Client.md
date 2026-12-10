@@ -28,20 +28,18 @@ Without `sqs_client`, Shoryuken builds `Aws::SQS::Client.new` with the options u
 
 ## Retries of the AWS SDK
 
-The AWS SDK retries failed SQS calls before Shoryuken sees the error. Since `aws-sdk-core` 3.267.0 (2026-11-10) the default [retry mode](https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html) is `standard`; before that it was `legacy`. Current `aws-sdk-sqs` releases require a core version with the new default, and Shoryuken accepts any `aws-sdk-sqs` >= 1.66.0, so a `bundle update` switches an existing app to `standard`. Shoryuken sets no `retry_mode`, `max_attempts` or `retry_limit` of its own: the SDK default applies. See the [aws-sdk-core changelog](https://github.com/aws/aws-sdk-ruby/blob/version-3/gems/aws-sdk-core/CHANGELOG.md) for the change itself.
+The AWS SDK retries failed SQS calls before Shoryuken sees the error. With `aws-sdk-core` 3.267.0 or later the default [retry mode](https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html) is `standard`; older versions use `legacy`. Current `aws-sdk-sqs` releases require a core version with that default, and Shoryuken accepts any `aws-sdk-sqs` >= 1.66.0. Shoryuken sets no `retry_mode`, `max_attempts` or `retry_limit` of its own: the SDK default applies. See the [aws-sdk-core changelog](https://github.com/aws/aws-sdk-ruby/blob/version-3/gems/aws-sdk-core/CHANGELOG.md) for the change.
 
 What `standard` changes for a Shoryuken process:
 
 - A failed call makes at most 3 attempts with a short backoff, not 4 attempts over about 2.1 seconds. When each attempt fails at once (a DNS failure, a refused connection), the call raises after about 0.1 seconds instead of about 2.1 seconds.
-- All threads share one retry quota, because Shoryuken uses one SQS client per process. The quota holds 500 tokens and a retry costs 14, or 5 for a throttling error, so after about 35 failed retries in a row (about 100 when they are all throttling errors) the SDK stops retrying until successful calls refill it.
+- All threads share one retry quota, because Shoryuken uses one SQS client per process. After about 35 failed retries in a row (about 100 throttling ones) the SDK stops retrying until calls succeed.
 - When SQS is unreachable and each attempt fails at once, the process exits sooner: the fatal dispatch error that stops the manager comes after about 6 seconds of fetch retries, not about 14 (see [[Health Checks]]).
-- A brief SQS error fails more enqueues: `send_message`, `perform_async` and ActiveJob enqueues give up sooner, so an error that `legacy` retried through now fails. `send_message`, `perform_async` and the `:shoryuken` adapter raise. On `ShoryukenConcurrentSendAdapter` a failed `perform_later` goes to the adapter's error handler instead (by default a log line, and the job is not sent); `perform_all_later` raises as with `:shoryuken`. See [[Rails Integration Active Job]].
+- A brief SQS error fails more enqueues: an error that `legacy` retried through fails under `standard`. `send_message`, `perform_async` and the `:shoryuken` adapter raise. On `ShoryukenConcurrentSendAdapter` a failed `perform_later` goes to the adapter's error handler instead (by default a log line, and the job is not sent); `perform_all_later` raises as with `:shoryuken`. See [[Rails Integration Active Job]].
 - A failed delete (`auto_delete`, `delete_message_batch`) raises and the message runs again after its visibility timeout: a duplicate, not a loss.
-- With [[auto_visibility_timeout|Worker options#auto_visibility_timeout]], the extend runs 5 seconds before the visibility timeout expires. A failing extend gives up after about 0.1 seconds (about 2.1 seconds in `legacy`), so a brief SQS error makes the extend fail and the message can become visible while the job still runs (a duplicate).
+- With [[auto_visibility_timeout|Worker options#auto_visibility_timeout]], a brief SQS error can make the extend fail, so the message can become visible while the job still runs (a duplicate).
 
-In `standard`, throttling retries use a randomized 1 second backoff base, not the 0.3 second base `legacy` uses for every error. `standard` also honors the `x-amz-retry-after` header.
-
-To get the previous behavior back, set `retry_mode` like any other client option:
+To use `legacy` instead, set `retry_mode` like any other client option:
 
 ```yaml
 # config/shoryuken.yml
