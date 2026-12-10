@@ -13,6 +13,8 @@ A stop kills the workers that are still busy after `timeout` and makes their mes
 
 When Shoryuken fails to make a message visible again, the message stays in flight until its visibility timeout. Shoryuken logs the failure as an error and the stop goes on. The log line is `Failed to release message <id>: <code>: <message>`, or `Failed to release <n> messages of <queue_url>: <error>` when the whole request fails.
 
+`shoryuken start` traps these five signals again after it loads the application (Rails or the `-r` files). A handler that a gem or initializer sets for one of them while the application loads does not run: TERM and INT still stop Shoryuken as described below. For each replaced handler, Shoryuken logs a warning that names where the handler was defined, for example `TERM handler was replaced while loading the application (by <file>:<line>); Shoryuken restored its own`. For a handler without a source location, such as the String in `trap('TERM', 'IGNORE')`, the warning names the handler instead: `(with "IGNORE")`.
+
 ## TTIN
 
 TTIN tells Shoryuken to log the backtraces of all threads in the process. Use it to find a hung or slow worker.
