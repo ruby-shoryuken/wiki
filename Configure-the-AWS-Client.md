@@ -33,13 +33,13 @@ The AWS SDK retries failed SQS calls before Shoryuken sees the error. Since `aws
 What `standard` changes for a Shoryuken process:
 
 - A failed call makes at most 3 attempts with a short backoff, not 4 attempts over about 2.1 seconds. When each attempt fails at once (a DNS failure, a refused connection), the call raises after about 0.1 seconds instead of about 2.1 seconds.
-- All threads share one retry quota, because Shoryuken uses one SQS client per process. The quota holds 500 tokens and one retry costs 14, so after about 35 failed retries in a row the SDK stops retrying until successful calls refill it.
+- All threads share one retry quota, because Shoryuken uses one SQS client per process. The quota holds 500 tokens and a retry costs 14, or 5 for a throttling error, so after about 35 failed retries in a row (about 100 when they are all throttling errors) the SDK stops retrying until successful calls refill it.
 - When SQS is unreachable and each attempt fails at once, the process exits sooner: the fatal dispatch error that stops the manager comes after about 6 seconds of fetch retries, not about 14 (see [[Health Checks]]).
-- A brief SQS error fails more enqueues: `send_message`, `perform_async` and ActiveJob enqueues give up sooner, so an error that `legacy` retried through now raises.
+- A brief SQS error fails more enqueues: `send_message`, `perform_async` and ActiveJob enqueues give up sooner, so an error that `legacy` retried through now fails. `send_message`, `perform_async` and the `:shoryuken` adapter raise; `ShoryukenConcurrentSendAdapter` passes the error to its error handler instead (by default a log line, and the job is not sent). See [[Rails Integration Active Job]].
 - A failed delete (`auto_delete`, `delete_message_batch`) raises and the message runs again after its visibility timeout: a duplicate, not a loss.
 - With [[auto_visibility_timeout|Worker options#auto_visibility_timeout]], the extend runs 5 seconds before the visibility timeout expires. A failing extend gives up after about 0.1 seconds (about 2.1 seconds in `legacy`), so a brief SQS error makes the extend fail and the message can become visible while the job still runs (a duplicate).
 
-Throttling retries still use a 1 second backoff base, and `standard` mode honors the `x-amz-retry-after` header.
+In `standard`, throttling retries use a randomized 1 second backoff base, not the 0.3 second base `legacy` uses for every error. `standard` also honors the `x-amz-retry-after` header.
 
 To get the previous behavior back, set `retry_mode` like any other client option:
 
