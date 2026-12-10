@@ -1,5 +1,7 @@
 Shoryuken traps the `INT`, `TERM`, `USR1`, `TSTP` and `TTIN` signals.
 
+`shoryuken start` traps these signals again after it loads the application (Rails or the `-r` files). A handler that a gem or initializer sets for one of them while the application loads does not run: TERM and INT still stop Shoryuken as described below. For each replaced handler, Shoryuken logs a warning that names where it was defined, for example `TERM handler was replaced while loading the application (by <file>:<line>); Shoryuken restored its own`.
+
 | Signal | Effect | Process exits |
 | -------- | -------- | --------------- |
 | `TTIN` | Logs the backtraces of all threads | No |

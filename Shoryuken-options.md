@@ -139,6 +139,8 @@ concurrency: <%= ENV.fetch('YOUR_CONCURRENCY', 25) %>
 
 For ActiveRecord, the pool size is set in `config/database.yml`. The Rails 8.1 generator writes it as `max_connections`, older generators write `pool`, and Rails 8.1 still reads `pool` when `max_connections` is not set. A new Rails app sets it to `ENV.fetch("RAILS_MAX_THREADS") { 5 }`, so the pool holds 5 connections unless `RAILS_MAX_THREADS` is set, while Shoryuken's default `concurrency` is 25. Raise the key your file already has and do not add the other one: when `pool` and `max_connections` are set to different values, Rails stops at boot with an error such as `Ambiguous configuration: 'pool' (25) and 'max_connections' (5) are set to different values`.
 
+With `-R`, `shoryuken start` logs a warning at boot when the sum of all group concurrencies is larger than the ActiveRecord pool, for example `Total concurrency 25 is larger than the ActiveRecord connection pool size 5, so jobs that use the database can fail with ActiveRecord::ConnectionTimeoutError. Set max_connections (pool before Rails 8.1) in config/database.yml to at least 25, for example through RAILS_MAX_THREADS, or lower the concurrency`. It reads the pool size without connecting to the database. When it cannot read it, for example without `config/database.yml`, it skips the check.
+
 ### timeout
 
 Default: `8`

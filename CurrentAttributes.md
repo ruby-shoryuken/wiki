@@ -37,8 +37,8 @@ end
 ## How it behaves
 
 - On enqueue, the attributes of each registered class are serialized into the message body with `ActiveJob::Arguments`, so Symbols and GlobalID objects (for example ActiveRecord models) work. A class with no attributes set is not added.
-- Before the job runs, the attributes are restored. An attribute the class no longer defines is skipped. If restoring fails, Shoryuken logs a warning and runs the job anyway.
-- After every job, Shoryuken resets all registered classes, so values do not leak to the next job on the same thread.
+- Before the job runs, the attributes are restored. Only the attributes the class declares are set: other keys of its entry in the message, such as an attribute the class no longer defines, are skipped. If restoring fails, Shoryuken logs a warning and runs the job anyway.
+- After every job, Shoryuken resets all registered classes, so values do not leak to the next job on the same thread. When the reset of a class raises (for example in a `before_reset` callback), Shoryuken sets its attributes to their defaults and logs a warning that names the class: `Failed to reset CurrentAttributes <class>, set its attributes to the defaults: <error>`.
 - `ShoryukenConcurrentSendAdapter` keeps the attributes too: it reads them on the thread that enqueues the job and sets them for the send.
 
 ## Fiber-based apps
