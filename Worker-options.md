@@ -156,7 +156,7 @@ Default: `false`
 
 Although I strongly recommend setting the [visibility timeout](http://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/AboutVT.html) to a nice long value, sometimes we can't control it. So, for these cases, you can enable the `auto_visibility_timeout` by setting its value to `true`.
 
-When it's enabled, 5 seconds before the message's visibility timeout expires, Shoryuken will reset it to its original value again.
+When it's enabled, 5 seconds before the message's visibility timeout expires, Shoryuken will reset it to its original value again. When the reset fails, the message becomes visible while the job still runs and may be processed again; how long the SDK retries the reset before giving up depends on the retry mode (see [[Retries of the AWS SDK|Configure the AWS Client#retries-of-the-aws-sdk]]).
 
 That timeout is the `visibility_timeout` set for the queue or its group in [[sqs_client_receive_message_opts|Receive Message options]], the timeout the message was received with. Without one, it is the queue's `VisibilityTimeout`.
 
