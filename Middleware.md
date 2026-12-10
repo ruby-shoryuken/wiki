@@ -116,4 +116,4 @@ Client middleware runs for:
 - `Shoryuken::Queue#send_messages` (see [[Sending a message]])
 - Active Job `perform_all_later` (see [[Bulk Enqueuing]])
 
-`send_messages` and `perform_all_later` send in batches. For them, the middleware runs once for each message, on its own, before the batch request (not around it). Its `call` gets the batch entry (`id`, `message_body` and the other parameters) with `queue_url` added. A message whose middleware does not `yield` is left out of the batch. When no message is left, Shoryuken sends no request. When the middleware makes the messages larger than the 1 MiB batch limit, Shoryuken sends them in more than one request.
+`send_messages` and `perform_all_later` send in batches. For them, the middleware runs once for each message, before the batch request. Its `call` gets the batch entry (`id`, `message_body` and the other parameters) with `queue_url` added. Here `yield` does not send: code after `yield` runs before the batch is sent, so it does not see the send result or its errors. A message whose middleware does not `yield` is left out of the batch. When no message is left, Shoryuken sends no request.
