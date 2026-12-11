@@ -253,7 +253,7 @@ aws:
   region: us-east-1
 ```
 
-A key set here wins over the AWS SDK settings, such as `AWS_REGION`, `AWS_ENDPOINT_URL_SQS` or `~/.aws/config`.
+A key set here wins over the AWS SDK settings, such as `AWS_REGION`, `AWS_ENDPOINT_URL_SQS` or `~/.aws/config`. Retry options such as `retry_mode` and `max_attempts` go here too; see [[Retries of the AWS SDK|Configure the AWS Client#retries-of-the-aws-sdk]].
 
 The Shoryuken process started with `-C` reads the section from that file. In a process that loads no file with `-C`, Ruby code can set the same options instead, for example `Shoryuken.options[:aws] = { region: 'us-east-1' }` in an initializer. With `-C`, an `aws` section in the file replaces that value, because the file is read after the Rails initializers run. A process that loads no file with `-C` and does not set `Shoryuken.options[:aws]` reads the section from `config/shoryuken.yml` under the Rails root, else under the current directory, when that file exists. This covers a process that enqueues messages without running `shoryuken` (`perform_async`, `perform_in` and `perform_at` of a worker, the ActiveJob adapters) and `shoryuken sqs` (see [[Shoryuken SQS CLI]]).
 
