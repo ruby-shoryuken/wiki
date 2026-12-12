@@ -365,7 +365,7 @@ With `retry_intervals` set, the handlers are still called when the message is no
 
 Shoryuken parses the message body before the server middleware chain runs, so no server middleware handles an error of the body parser (`non_retryable_exceptions` and `retry_intervals` included). In a batch worker, one body that fails to parse fails every message of the batch. See [[body_parser|Worker options#body_parser]].
 
-Shoryuken calls the handlers in list order. When a handler raises a `StandardError`, Shoryuken logs `Exception handler <name> failed: <error class>: <message>` at ERROR level and calls the remaining handlers. `<name>` is the module name or the Proc location (its `inspect`), otherwise the handler's class name. After all the handlers ran, Shoryuken re-raises the job's original error, not the handler's error, so the message is not deleted. An error from a handler that is not a `StandardError` (for example `Interrupt` or `SystemExit`) is not rescued: it propagates and the remaining handlers do not run.
+Shoryuken calls the handlers in list order. When a handler raises a `StandardError`, Shoryuken logs `Exception handler <name> failed: <error class>: <message>` at ERROR level and calls the remaining handlers. `<name>` is the module name or the Proc location (its `inspect`), otherwise the handler's class name. After all the handlers run, Shoryuken re-raises the error the handlers received, not the raising handler's error, so the message is not deleted. An error from a handler that is not a `StandardError` (for example `Interrupt` or `SystemExit`) is not rescued: it propagates and the remaining handlers do not run.
 
 ```ruby
 Shoryuken.configure_server do |config|
