@@ -13,7 +13,7 @@ Some references on FIFO queues:
 
 When a job runs longer than the message's [visibility timeout](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/AboutVT.html), SQS makes the message visible again while the first run is still busy, and Shoryuken runs it again in another thread. Each copy takes a thread and, with ActiveRecord, a database connection. When the database pool is smaller than [[concurrency|Shoryuken options#concurrency]], the threads can need more connections than the pool holds, and ActiveRecord raises `could not obtain a connection from the pool`: keep the pool at least as large as `concurrency`.
 
-Shoryuken's [[Timing middleware|Middleware#built-in-middleware]] can log a warning when a job runs longer than the timeout it compares with: the `visibility_timeout` in [[Receive Message options]] when one is set for the queue or its group, else the queue's `VisibilityTimeout` attribute. A worker with [[auto_visibility_timeout|Worker options#auto_visibility_timeout]] on gets no warning, unless it is a batch worker.
+Shoryuken's [[Timing middleware|Middleware#built-in-middleware]] can log a warning when a job runs longer than the configured visibility timeout: the `visibility_timeout` in [[Receive Message options]] when one is set, else the queue's `VisibilityTimeout` attribute. A worker with [[auto_visibility_timeout|Worker options#auto_visibility_timeout]] on gets no warning, unless it is a batch worker.
 
 To keep the message hidden while the job runs, either:
 
