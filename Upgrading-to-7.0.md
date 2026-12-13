@@ -188,7 +188,7 @@ This is mostly an internal change, but if you were directly accessing these inte
 
 Each ActiveJob message carries this class name in its `shoryuken_class` message attribute. The 6.x class does not exist in 7.0, and the 7.0 class does not exist in 6.x. So a worker of one version cannot use the name in a message enqueued by the other version, and falls back to the worker registered for the queue (see [[Worker registry]]):
 
-- When no worker is registered for the queue, the worker logs `No worker found for <queue>` and does not delete the message, so the job does not run. See [[What happens to the message|ERROR: No worker found for queue#what-happens-to-the-message]].
+- When no worker is registered for the queue, the worker logs `No worker found for <queue>` and does not delete the message, so the job does not run. See [[What happens to the message|ERROR No worker found for queue#what-happens-to-the-message]].
 - When a worker is registered for the queue, that worker gets the message.
 
 **Action Required:** Drain the ActiveJob queues before you deploy 7.0 or roll back to 6.x, even when some old jobs still run, and do not run both versions side by side. See [Drain the ActiveJob Queues Before You Deploy](#9-drain-the-activejob-queues-before-you-deploy).
