@@ -361,9 +361,11 @@ Some errors that a worker raises are handled by a server middleware, so the hand
 - A failure that [[retry_intervals|Worker options#retry_intervals]] retries with backoff. Shoryuken logs `Message <id> will attempt retry due to error: <message>` at WARN level and the backtrace at DEBUG level.
 - An error that [[non_retryable_exceptions|Worker options#non_retryable_exceptions]] matches: a listed exception class, or a lambda that returns `true` for it. Shoryuken logs a warning and deletes the message.
 
-With `retry_intervals` set, the handlers are still called when the message is not retried with backoff: the interval for the attempt is `nil` or `false` (for example, a lambda that returns `nil`), Shoryuken cannot change the message's visibility timeout, or the worker is a batch worker (backoff does not apply to batches).
+With `retry_intervals` set, the handlers are still called when the message is not retried with backoff: the interval for the attempt is `nil` or `false` (for example, a lambda that returns `nil`), the `retry_intervals` lambda itself raises, Shoryuken cannot change the message's visibility timeout, or the worker is a batch worker (backoff does not apply to batches).
 
 Shoryuken parses the message body before the server middleware chain runs, so no server middleware handles an error of the body parser (`non_retryable_exceptions` and `retry_intervals` included). In a batch worker, one body that fails to parse fails every message of the batch. See [[body_parser|Worker options#body_parser]].
+
+Shoryuken calls the handlers in list order. When a handler raises a `StandardError`, Shoryuken logs `Exception handler <name> failed: <error class>: <message>` at ERROR level and calls the remaining handlers. `<name>` is the module name or the Proc location (its `inspect`), otherwise the handler's class name. After all the handlers run, Shoryuken re-raises the error the handlers received, not the raising handler's error, so the message is not deleted. An error from a handler that is not a `StandardError` (for example `Interrupt` or `SystemExit`) is not rescued: it propagates and the remaining handlers do not run.
 
 ```ruby
 Shoryuken.configure_server do |config|
