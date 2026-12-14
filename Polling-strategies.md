@@ -61,6 +61,8 @@ While `queue1` has messages, Shoryuken won't try to fetch message from `queue2` 
 
 Subclass `Shoryuken::Polling::BaseStrategy`. Shoryuken creates one instance per group with `new(queues, delay)`. `queues` holds each queue name once per unit of weight.
 
+`initialize` must accept `(queues, delay)`; a `polling_strategy` that `new(queues, delay)` cannot build is rejected. Override `#next_queue` and `#messages_found`: `Shoryuken::Polling::BaseStrategy` defines both as stubs that raise `NotImplementedError`, so a subclass that does not override them passes `shoryuken check` and fails only when Shoryuken calls them. `shoryuken check` and `shoryuken start` report a rejected `polling_strategy` as a `[FAIL]` line and exit with status 1. In daemon mode with `-r` or `require`, `start` has already forked: the error goes to the log file (see [[Check the configuration|Shoryuken options#check-the-configuration]]).
+
 ```ruby
 class MyStrategy < Shoryuken::Polling::BaseStrategy
   def initialize(queues, delay = nil)

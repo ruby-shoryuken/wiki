@@ -77,7 +77,7 @@ It fails with `[FAIL]` on:
 - An invalid option value (see [Option validation](#option-validation))
 - Daemon mode (`-d` or `daemon: true`) without a log file (`-L` or `logfile`)
 - A `-r` path that does not exist
-- A `polling_strategy` name that resolves to no class: in a group, also one added with `Shoryuken.add_group` (`[FAIL] groups.<group>.polling_strategy ...`), or the global `polling_strategy` when `queues` is set (see [[Polling strategies]])
+- A `polling_strategy` that is not a polling strategy: a name that resolves to no class, or a name or class that Shoryuken cannot build or run as one (see [[Polling strategies]]). Its key path is `polling_strategy`, or `groups.<name>.polling_strategy` for a group from the configuration file or added with `Shoryuken.add_group`; its message is `needs to be WeightedRoundRobin, StrictPriority or the name of a defined polling strategy class`. The global `polling_strategy` is checked when `queues` is set, or when `Shoryuken.add_group('default')` added the `default` group without a `polling_strategy` of its own
 - An unknown key passed to `shoryuken_options`, or an unsupported `body_parser` value even when it comes from `Shoryuken.default_worker_options` (see [[Worker options]])
 - A queue that does not exist
 - Missing AWS credentials or region
@@ -93,13 +93,13 @@ To list its options: `shoryuken help check`.
 
 ### Daemon mode
 
-In daemon mode (`-d` or `daemon: true`), `shoryuken start` checks the option values, and that a log file is set (`-L` or `logfile`), before it forks. Without `-r` or `require` in the configuration file, it also loads the queues and workers before the fork, so a queue that does not exist or a `polling_strategy` that resolves to no class fails there too. On such a failure, it prints `[FAIL] <message> (<error class>)` to stderr and exits with status 1.
+In daemon mode (`-d` or `daemon: true`), `shoryuken start` checks the option values, and that a log file is set (`-L` or `logfile`), before it forks. Without `-r` or `require` in the configuration file, it also loads the queues and workers before the fork, so a queue that does not exist or a `polling_strategy` that is not a polling strategy fails there too. On such a failure, it prints `[FAIL] <message> (<error class>)` to stderr and exits with status 1.
 
 With `-r` or `require`, the queues and workers load after the fork: the `shoryuken start` command exits with status 0, and their errors go only to the log file.
 
 ## Option validation
 
-When `shoryuken start` or `shoryuken check` loads its options, it checks the merged result of the configuration file and the CLI options, before it loads queues and workers. With `-R`, it also checks the options that Rails initializers set. It does not check options set in a `-r` file (the file loads after the check), values passed to `Shoryuken.add_group` other than `polling_strategy`, or queues added with `Shoryuken.add_queue`. After it requires the workers, it checks the `polling_strategy` of each group and, when `queues` is set, the global one, also when set in a `-r` file or passed to `add_group` (see [Check the configuration](#check-the-configuration)).
+When `shoryuken start` or `shoryuken check` loads its options, it checks the merged result of the configuration file and the CLI options, before it loads queues and workers. With `-R`, it also checks the options that Rails initializers set. It does not check options set in a `-r` file (the file loads after the check), values passed to `Shoryuken.add_group` other than `polling_strategy`, or queues added with `Shoryuken.add_queue`. After it requires the workers, it checks the `polling_strategy` of each group, and the global one when `queues` is set or when `Shoryuken.add_group('default')` added the `default` group without a `polling_strategy` of its own, also when set in a `-r` file or passed to `add_group` (see [Check the configuration](#check-the-configuration)).
 
 An invalid value raises `Shoryuken::Errors::InvalidConfigurationError`, and the process stops before it processes messages. `shoryuken start` prints it to stderr as `[FAIL] <message> (<error class>)`, without a backtrace, and exits with status 1. The error names each invalid option by its key path, with its message. Inside a group, the key path is `groups.<name>.<key>`, for example `groups.critical.concurrency`.
 
