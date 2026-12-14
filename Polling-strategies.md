@@ -61,6 +61,8 @@ While `queue1` has messages, Shoryuken won't try to fetch message from `queue2` 
 
 Subclass `Shoryuken::Polling::BaseStrategy`. Shoryuken creates one instance per group with `new(queues, delay)`. `queues` holds each queue name once per unit of weight.
 
+`initialize` must accept `(queues, delay)` and the class must define `#next_queue` and `#messages_found`. A `polling_strategy` that does not meet this fails `shoryuken check` and `shoryuken start` with a `[FAIL]` line and exit status 1 (see [[Check the configuration|Shoryuken options#check-the-configuration]]).
+
 ```ruby
 class MyStrategy < Shoryuken::Polling::BaseStrategy
   def initialize(queues, delay = nil)
