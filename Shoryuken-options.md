@@ -78,6 +78,7 @@ It fails with `[FAIL]` on:
 - Daemon mode (`-d` or `daemon: true`) without a log file (`-L` or `logfile`)
 - A `-r` path that does not exist
 - A `polling_strategy` that is not a polling strategy: a name that resolves to no class, or a name or class that Shoryuken cannot build or run as one (see [[Polling strategies]]). Its key path is `polling_strategy`, or `groups.<name>.polling_strategy` for a group from the configuration file or added with `Shoryuken.add_group`; its message is `needs to be WeightedRoundRobin, StrictPriority or the name of a defined polling strategy class`. The global `polling_strategy` is checked when `queues` is set, or when `Shoryuken.add_group('default')` added the `default` group without a `polling_strategy` of its own
+- A key of `Shoryuken.default_worker_options` that is not a String: `Shoryuken.default_worker_options takes String keys only: use '<key>' instead of the <class> key`
 - An unknown key passed to `shoryuken_options`, or an unsupported `body_parser` value even when it comes from `Shoryuken.default_worker_options` (see [[Worker options]])
 - A queue that does not exist
 - Missing AWS credentials or region
@@ -89,7 +90,7 @@ It fails with `[FAIL]` on:
 
 On `start`, the last three are only log warnings.
 
-With `-R`, it also logs the ActiveRecord connection pool warning from [concurrency](#concurrency) when the sum of all group concurrencies is larger than the pool. It is a log warning only: `check` still prints `Configuration OK` and exits with status 0.
+With `-R`, it also logs the ActiveRecord connection pool warning from [concurrency](#concurrency) when the sum of all group concurrencies is larger than the pool. It is a log warning only: it does not change the exit status of `check`.
 
 To list its options: `shoryuken help check`.
 
