@@ -77,7 +77,7 @@ It fails with `[FAIL]` on:
 - An invalid option value (see [Option validation](#option-validation))
 - Daemon mode (`-d` or `daemon: true`) without a log file (`-L` or `logfile`)
 - A `-r` path that does not exist
-- A `polling_strategy` that is not a polling strategy: a name that resolves to no class, or a name or class that Shoryuken cannot build or run as one (see [[Polling strategies]]). It reports `[FAIL] polling_strategy needs to be WeightedRoundRobin, StrictPriority or the name of a defined polling strategy class`. In a group, also one added with `Shoryuken.add_group` (`[FAIL] groups.<group>.polling_strategy ...`). The global `polling_strategy` is checked when `queues` is set, or when `Shoryuken.add_group('default')` added the `default` group without a `polling_strategy` of its own
+- A `polling_strategy` that is not a polling strategy: a name that resolves to no class, or a name or class that Shoryuken cannot build or run as one (see [[Polling strategies]]). Its key path is `polling_strategy`, or `groups.<group>.polling_strategy` for a group added with `Shoryuken.add_group`, and its message is `needs to be WeightedRoundRobin, StrictPriority or the name of a defined polling strategy class`. The global `polling_strategy` is checked when `queues` is set, or when `Shoryuken.add_group('default')` added the `default` group without a `polling_strategy` of its own
 - An unknown key passed to `shoryuken_options`, or an unsupported `body_parser` value even when it comes from `Shoryuken.default_worker_options` (see [[Worker options]])
 - A queue that does not exist
 - Missing AWS credentials or region
