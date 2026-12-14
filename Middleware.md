@@ -106,7 +106,7 @@ Shoryuken.client_middleware do |chain|
 end
 ```
 
-Register it outside `configure_server` and `configure_client`, so it applies in every process that sends messages.
+Register it outside `configure_server` and `configure_client`, or in `Shoryuken.configure`, so it applies in every process that sends messages. Middleware added only in `configure_client` does not run when a job sends a message from the Shoryuken process.
 
 Client middleware runs for:
 

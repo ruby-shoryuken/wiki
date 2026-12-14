@@ -89,6 +89,8 @@ It fails with `[FAIL]` on:
 
 On `start`, the last three are only log warnings.
 
+With `-R`, it also logs the ActiveRecord connection pool warning from [concurrency](#concurrency) when the sum of all group concurrencies is larger than the pool. It is a log warning only: `check` still prints `Configuration OK` and exits with status 0.
+
 To list its options: `shoryuken help check`.
 
 ### Daemon mode
@@ -139,7 +141,7 @@ concurrency: <%= ENV.fetch('YOUR_CONCURRENCY', 25) %>
 
 For ActiveRecord, the pool size is set in `config/database.yml`. The Rails 8.1 generator writes it as `max_connections`, older generators write `pool`, and Rails 8.1 still reads `pool` when `max_connections` is not set. A new Rails app sets it to `ENV.fetch("RAILS_MAX_THREADS") { 5 }`, so the pool holds 5 connections unless `RAILS_MAX_THREADS` is set, while Shoryuken's default `concurrency` is 25. Raise the key your file already has and do not add the other one: when `pool` and `max_connections` are set to different values, Rails stops at boot with an error such as `Ambiguous configuration: 'pool' (25) and 'max_connections' (5) are set to different values`.
 
-With `-R`, `shoryuken start` logs a warning at boot when the sum of all group concurrencies is larger than the ActiveRecord pool, for example `Total concurrency 25 is larger than the ActiveRecord connection pool size 5, so jobs that use the database can fail with ActiveRecord::ConnectionTimeoutError. Set max_connections (pool before Rails 8.1) in config/database.yml to at least 25, for example through RAILS_MAX_THREADS, or lower the concurrency`. It reads the pool size without connecting to the database. When it cannot read it, for example without `config/database.yml`, it skips the check.
+With `-R`, `shoryuken start` and `shoryuken check` log a warning when the sum of all group concurrencies is larger than the ActiveRecord pool, for example `Total concurrency 25 is larger than the ActiveRecord connection pool size 5, so jobs that use the database can fail with ActiveRecord::ConnectionTimeoutError. Set max_connections (pool before Rails 8.1) in config/database.yml to at least 25, for example through RAILS_MAX_THREADS, or lower the concurrency`. Both commands read the pool size without connecting to the database. When they cannot read it, for example without `config/database.yml`, they skip the check.
 
 ### timeout
 
@@ -333,7 +335,7 @@ Shoryuken.launcher_executor = MyExecutor.new
 
 ### Server and client configuration
 
-`configure_server` runs only in the Shoryuken process. `configure_client` runs only outside it (for example in a web process that enqueues jobs).
+`configure_server` runs only in the Shoryuken process. `configure_client` runs only outside it (for example in a web process that enqueues jobs). `Shoryuken.configure` runs in every process, the Shoryuken process included. Use it for settings that both the server and the processes that send messages need, such as client middleware that must also run when a job sends a message.
 
 ```ruby
 Shoryuken.configure_server do |config|
@@ -347,6 +349,12 @@ end
 
 Shoryuken.configure_client do |config|
   config.sqs_client = Aws::SQS::Client.new(region: 'us-east-1')
+end
+
+Shoryuken.configure do |config|
+  config.client_middleware do |chain|
+    chain.add MyClientMiddleware
+  end
 end
 ```
 
