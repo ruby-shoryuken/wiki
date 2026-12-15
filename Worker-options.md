@@ -39,7 +39,7 @@ When a worker class calls `shoryuken_options`, it takes a copy of the options at
 
 So set the defaults before the worker classes load, for example in a Rails initializer (with `-R`) or in a `-r` file before it requires the workers.
 
-An unknown key in `default_worker_options` is not reported: [Option validation](#option-validation) checks only the keys passed to `shoryuken_options` and the merged `body_parser` value.
+A non-String key in `default_worker_options` fails `shoryuken check` and `shoryuken start` (see [[Check the configuration|Shoryuken options#check-the-configuration]] in [[Shoryuken options]]). An unknown String key is not reported: [Option validation](#option-validation) checks only the keys passed to `shoryuken_options` and the merged `body_parser` value.
 
 ## Options
 
