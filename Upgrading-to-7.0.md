@@ -13,6 +13,7 @@ This guide covers the breaking changes and new features introduced in Shoryuken 
     - [Concurrent-Ruby Replaced](#concurrent-ruby-replaced)
     - [ActiveJob Wrapper Class Renamed](#activejob-wrapper-class-renamed)
     - [ActiveJob Require Paths Changed](#activejob-require-paths-changed)
+    - [AWS Config Section Now Applied](#aws-config-section-now-applied)
 - [New Features](#new-features)
     - [Bulk ActiveJob Enqueuing](#bulk-activejob-enqueuing)
     - [ActiveJob Continuations Support](#activejob-continuations-support)
@@ -193,7 +194,7 @@ Each ActiveJob message carries this class name in its `shoryuken_class` message 
 - When no worker is registered for the queue, the worker logs `No worker found for <queue>` and does not delete the message, so the job does not run. See [[What happens to the message|ERROR No worker found for queue#what-happens-to-the-message]].
 - When a worker is registered for the queue, that worker gets the message.
 
-**Action Required:** Drain the ActiveJob queues before you deploy 7.0 or roll back to 6.x, even when some old jobs still run, and do not run both versions side by side. See [Drain the ActiveJob Queues Before You Deploy](#9-drain-the-activejob-queues-before-you-deploy).
+**Action Required:** Drain the ActiveJob queues before you deploy 7.0 or roll back to 6.x, even when some old jobs still run, and do not run both versions side by side. See [Drain the ActiveJob Queues Before You Deploy](#10-drain-the-activejob-queues-before-you-deploy).
 
 ### ActiveJob Require Paths Changed
 
@@ -206,6 +207,16 @@ Each ActiveJob message carries this class name in its `shoryuken_class` message 
 | `shoryuken/extensions/active_job_extensions` | `active_job/extensions` |
 
 **Action Required:** If your code requires one of the old paths, replace it with the new path.
+
+### AWS Config Section Now Applied
+
+**Breaking:** Since 7.0.0 ([#915](https://github.com/ruby-shoryuken/shoryuken/pull/915)), `shoryuken start` with `-C` passes the `aws` section of that file to `Aws::SQS::Client.new`. 6.x read the section but did not use it.
+
+A key that is not an `Aws::SQS::Client` option stops the process at boot with `ArgumentError` (`invalid configuration option ':receive_message'`). A valid `region`, `endpoint`, or credentials key wins over the AWS SDK settings (`AWS_REGION`, `AWS_ENDPOINT_URL_SQS`, `~/.aws/config`), so the worker can poll another region or endpoint than on 6.x.
+
+Old config files can still hold 2.x-era keys (`receive_message`, `account_id`, `sns_endpoint`, `sqs_endpoint`), because 3.x through 6.x ignored the section.
+
+**Action Required:** Before you upgrade, remove the `aws` section from the file you pass with `-C`, or keep only valid `Aws::SQS::Client` options. Check that `region` and `endpoint` there match your AWS SDK settings. See [[aws|Shoryuken options#aws]] for how the section works now.
 
 ## New Features
 
@@ -370,7 +381,17 @@ Shoryuken 7.0 requires `aws-sdk-sqs` 1.66.0 or later.
 bundle update shoryuken aws-sdk-sqs
 ```
 
-### 4. Update Error Handling
+### 4. Check the AWS Config Section
+
+Since 7.0.0, `shoryuken start` with `-C` passes the `aws` section of that file to `Aws::SQS::Client.new`; 6.x ignored it (see [AWS Config Section Now Applied](#aws-config-section-now-applied)). Check the file you pass with `-C`:
+
+```shell
+grep -n '^aws:' config/shoryuken.yml
+```
+
+If it matches, remove the section or keep only valid `Aws::SQS::Client` options, and check that `region` and `endpoint` there match your AWS SDK settings.
+
+### 5. Update Error Handling
 
 Search your codebase for error handling around Shoryuken operations:
 
@@ -385,7 +406,7 @@ grep -r "QueueDoesNotExist" app/
 
 Update to use the new error classes from `Shoryuken::Errors`.
 
-### 5. Fix FIFO Queue Delays (if applicable)
+### 6. Fix FIFO Queue Delays (if applicable)
 
 If using FIFO queues with ActiveJob, update any `retry_on` or `wait` configurations:
 
@@ -397,7 +418,7 @@ retry_on SomeException, wait: 3.seconds
 retry_on SomeException, wait: 0
 ```
 
-### 6. Remove References to Shoryuken::Shutdown (if applicable)
+### 7. Remove References to Shoryuken::Shutdown (if applicable)
 
 Search for and remove any references:
 
@@ -405,7 +426,7 @@ Search for and remove any references:
 grep -r "Shoryuken::Shutdown" app/
 ```
 
-### 7. Update ActiveJob Require Paths (if applicable)
+### 8. Update ActiveJob Require Paths (if applicable)
 
 Search for requires of the old paths and replace them with the new ones (see [ActiveJob Require Paths Changed](#activejob-require-paths-changed)):
 
@@ -413,7 +434,7 @@ Search for requires of the old paths and replace them with the new ones (see [Ac
 grep -r "shoryuken/extensions" app/ config/ lib/
 ```
 
-### 8. Test Your Application
+### 9. Test Your Application
 
 Run your test suite to identify any issues:
 
@@ -425,7 +446,7 @@ bundle exec rake test
 
 Test in a staging environment before deploying to production.
 
-### 9. Drain the ActiveJob Queues Before You Deploy
+### 10. Drain the ActiveJob Queues Before You Deploy
 
 6.x and 7.0 cannot reliably process each other's ActiveJob messages (see [ActiveJob Wrapper Class Renamed](#activejob-wrapper-class-renamed)). Before you deploy 7.0:
 
@@ -435,7 +456,7 @@ Test in a staging environment before deploying to production.
 
 Do not run 6.x and 7.0 workers or producers side by side, for example in a rolling deploy. Before you roll back from 7.0 to 6.x, follow the same steps with the versions swapped.
 
-### 10. Optional: Enable CurrentAttributes Persistence
+### 11. Optional: Enable CurrentAttributes Persistence
 
 If you want to use CurrentAttributes persistence:
 
@@ -445,7 +466,7 @@ require 'shoryuken/active_job/current_attributes'
 Shoryuken::ActiveJob::CurrentAttributes.persist('YourApp::Current')
 ```
 
-### 11. Optional: Use Bulk Enqueuing
+### 12. Optional: Use Bulk Enqueuing
 
 Update code that enqueues multiple jobs to use `perform_all_later` (Rails 7.1+):
 
