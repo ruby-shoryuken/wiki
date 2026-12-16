@@ -76,6 +76,8 @@ message = {
 Shoryuken::Client.queues(queue_name).send_message(message)
 ```
 
+Shoryuken runs `Shoryuken::ActiveJob::JobWrapper` for this message only on a queue that it is registered for, or on a queue with no registered worker. Else the worker registered for the queue gets the message (see [[How the default registry picks the worker|Worker registry#how-the-default-registry-picks-the-worker]]).
+
 ## Delaying a message
 
 You can delay a message up to 15 minutes. Shoryuken rounds the delay up to whole seconds, and a delay over 900 seconds raises `Shoryuken::Errors::InvalidDelayError`. A time in the past or a negative interval sends the message at once (delay 0).

@@ -84,6 +84,8 @@ Shoryuken has two queue adapters, the default uses a synchronous producer, that 
 config.active_job.queue_adapter = :shoryuken
 ```
 
+You can also set it in `config/initializers` with `Rails.application.config.active_job.queue_adapter`. It takes effect in the app and in `shoryuken start -R`.
+
 There is also a second option to use an async producer:
 
 ```ruby
