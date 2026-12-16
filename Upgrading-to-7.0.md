@@ -210,9 +210,9 @@ Each ActiveJob message carries this class name in its `shoryuken_class` message 
 
 ### AWS Config Section Now Applied
 
-**Breaking:** Since 7.0.0 ([#915](https://github.com/ruby-shoryuken/shoryuken/pull/915)), `shoryuken start` with `-C` passes the `aws` section of that file to `Aws::SQS::Client.new`. 6.x read the section but did not use it.
+**Breaking:** Since 7.0.0 ([#915](https://github.com/ruby-shoryuken/shoryuken/pull/915)), `shoryuken start` with `-C` passes the `aws` section of that file to `Aws::SQS::Client.new` when `Shoryuken.sqs_client` is not set. 6.x read the section but did not use it.
 
-A key that is not an `Aws::SQS::Client` option stops the process at boot with `ArgumentError` (`invalid configuration option ':receive_message'`). A valid `region`, `endpoint`, or credentials key wins over the AWS SDK settings (`AWS_REGION`, `AWS_ENDPOINT_URL_SQS`, `~/.aws/config`), so the worker can poll another region or endpoint than on 6.x.
+A key that is not an `Aws::SQS::Client` option stops the process at boot with `ArgumentError` (``invalid configuration option `:receive_message'``). A valid `region`, `endpoint`, or credentials key wins over the AWS SDK settings (`AWS_REGION`, `AWS_ENDPOINT_URL_SQS`, `~/.aws/config`), so the worker can poll another region or endpoint than on 6.x.
 
 Old config files can still hold 2.x-era keys (`receive_message`, `account_id`, `sns_endpoint`, `sqs_endpoint`), because 3.x through 6.x ignored the section.
 
@@ -383,7 +383,7 @@ bundle update shoryuken aws-sdk-sqs
 
 ### 4. Check the AWS Config Section
 
-Since 7.0.0, `shoryuken start` with `-C` passes the `aws` section of that file to `Aws::SQS::Client.new`; 6.x ignored it (see [AWS Config Section Now Applied](#aws-config-section-now-applied)). Check the file you pass with `-C`:
+Since 7.0.0, `shoryuken start` with `-C` passes the `aws` section of that file to `Aws::SQS::Client.new` when `Shoryuken.sqs_client` is not set; 6.x ignored it (see [AWS Config Section Now Applied](#aws-config-section-now-applied)). Check the file you pass with `-C`:
 
 ```shell
 grep -n '^aws:' config/shoryuken.yml
