@@ -7,7 +7,7 @@ With `DefaultWorkerRegistry`, Shoryuken runs the class named in the `shoryuken_c
 Otherwise Shoryuken runs the worker registered for the message's queue, and logs a warning that names the class from the attribute. A class that is not a worker is never instantiated. For a message without the attribute, Shoryuken runs the worker registered for its queue without a warning.
 
 - A subclass that inherits its queue and does not call `shoryuken_options` itself is not registered: call `shoryuken_options` in the subclass (it registers for the inherited queue), or register it with `Shoryuken.register_worker`.
-- `JobWrapper` is registered, when it loads, for the `queue` of `Shoryuken.default_worker_options` (`default` unless you change it), and for a job's queue when the process sends that job. So on any other queue that has a registered worker of its own, a process runs Active Job jobs only after it has sent a job to that queue. Until then, Shoryuken runs that queue's registered worker for the jobs' messages.
+- `JobWrapper` is registered, when it loads, for the `queue` of `Shoryuken.default_worker_options` (`default` unless you change it), and for a job's queue when the process sends that job. So on any other queue that has a registered worker of its own, Shoryuken runs that worker for the jobs' messages until `JobWrapper` is registered for the queue: by a job that the process sends there, or by `Shoryuken.register_worker(queue, Shoryuken::ActiveJob::JobWrapper)`.
 
 ## Extending the default registry
 
