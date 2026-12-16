@@ -96,7 +96,7 @@ To list its options: `shoryuken help check`.
 
 ### Daemon mode
 
-In daemon mode (`-d` or `daemon: true`), `shoryuken start` checks the option values, and that a log file is set (`-L` or `logfile`), before it forks. Without `-r` or `require` in the configuration file, it also loads the queues and workers before the fork, so a queue that does not exist or a `polling_strategy` that is not a polling strategy fails there too. On such a failure, it prints `[FAIL] <message> (<error class>)` to stderr, one line for each invalid option, and exits with status 1.
+In daemon mode (`-d` or `daemon: true`), `shoryuken start` checks the option values, and that a log file is set (`-L` or `logfile`), before it forks. Without `-r` or `require` in the configuration file, it also loads the queues and workers before the fork, so a queue that does not exist or a `polling_strategy` that is not a polling strategy fails there too. On such a failure, it prints `[FAIL] <message> (<error class>)` to stderr and exits with status 1. Invalid option values print one `[FAIL] <key path> <message> (<error class>)` line for each invalid option.
 
 With `-r` or `require`, the queues and workers load after the fork: the `shoryuken start` command exits with status 0, and their errors go only to the log file.
 

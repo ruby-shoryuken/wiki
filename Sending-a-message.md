@@ -76,7 +76,7 @@ message = {
 Shoryuken::Client.queues(queue_name).send_message(message)
 ```
 
-Shoryuken runs `Shoryuken::ActiveJob::JobWrapper` for this message only on a queue that it is registered for, or on a queue with no registered worker. Else the worker registered for the queue gets the message (see [[How the default registry picks the worker|Worker registry#how-the-default-registry-picks-the-worker]]).
+Shoryuken runs `Shoryuken::ActiveJob::JobWrapper` for this message only on a queue that it is registered for, or on a queue with no registered worker. Else it runs the worker registered for the queue (see [[How the default registry picks the worker|Worker registry#how-the-default-registry-picks-the-worker]]).
 
 ## Delaying a message
 
