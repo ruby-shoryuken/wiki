@@ -1,8 +1,17 @@
 For retrieving which worker to call for each queue/message, Shoryuken uses [`DefaultWorkerRegistry`](https://github.com/ruby-shoryuken/shoryuken/blob/main/lib/shoryuken/default_worker_registry.rb), this is the default behavior, but if you have a special need, you can set a custom one.
 
+## How the default registry picks the worker
+
+With `DefaultWorkerRegistry`, Shoryuken runs the class named in the `shoryuken_class` message attribute only when that class is a worker registered for any queue, not only for the message's queue. A worker is registered by its own `shoryuken_options` call, for its `queue`, or by `Shoryuken.register_worker(queue, worker_class)`. Without `queue` in the call, a subclass is registered for its parent's `queue`. Any other worker is registered for the `queue` of `Shoryuken.default_worker_options`, which is `default` unless you change it (see [[Default worker options|Worker options#default-worker-options]]). Shoryuken runs `Shoryuken::ActiveJob::JobWrapper` only on a queue that it is registered for, or on a queue with no registered worker.
+
+Otherwise Shoryuken runs the worker registered for the message's queue, and logs a warning that names the class from the attribute. A class that is not a worker is never instantiated. For a message without the attribute, Shoryuken runs the worker registered for its queue without a warning.
+
+- A subclass that inherits its queue and does not call `shoryuken_options` itself is not registered: call `shoryuken_options` in the subclass (it registers for the inherited queue), or register it with `Shoryuken.register_worker`.
+- `JobWrapper` is registered, when it loads, for the `queue` of `Shoryuken.default_worker_options` (`default` unless you change it), and for a job's queue when the process sends that job. So on any other queue that has a registered worker of its own, Shoryuken runs that worker for the jobs' messages until `JobWrapper` is registered for the queue: by a job that the process sends there, or by `Shoryuken.register_worker(queue, Shoryuken::ActiveJob::JobWrapper)`.
+
 ## Extending the default registry
 
-A custom registry subclasses `Shoryuken::DefaultWorkerRegistry` and overrides the methods it needs. The example below overrides `fetch_worker` and calls `super` to keep the default lookup: the class in the `shoryuken_class` message attribute, else the worker registered for the queue.
+A custom registry subclasses `Shoryuken::DefaultWorkerRegistry` and overrides the methods it needs. The example below overrides `fetch_worker` and calls `super` to keep the default lookup (see [How the default registry picks the worker](#how-the-default-registry-picks-the-worker)).
 
 ```ruby
 class CustomWorkerRegistry < Shoryuken::DefaultWorkerRegistry
