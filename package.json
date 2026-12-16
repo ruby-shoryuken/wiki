@@ -4,7 +4,7 @@
   "description": "Documentation repository for Shoryuken",
   "private": true,
   "devDependencies": {
-    "markdownlint-cli2": "^0.24.0",
+    "markdownlint-cli2": "^0.24.2",
     "mkdocs-material-linter": "^1.5.4"
   },
   "scripts": {
