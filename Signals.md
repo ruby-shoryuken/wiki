@@ -49,7 +49,7 @@ Before the `timeout` window starts, a graceful stop waits for a running `Receive
 
 ## TERM
 
-TERM tells Shoryuken to hard shutdown. Any processors that do not finish within `timeout` are hard terminated. TERM does not wait for a running `ReceiveMessage` call before the `timeout` starts: the call counts like a busy worker and is stopped when `timeout` ends. A TERM during a graceful stop (USR1 or TSTP) also kills busy workers after `timeout`, even while the graceful stop waits for a `ReceiveMessage` call. The default `timeout` is 8 seconds. See [[Deployment#shutdown]] for platform shutdown windows.
+TERM tells Shoryuken to hard shutdown. Any processors that do not finish within `timeout` are hard terminated. TERM does not wait for a running `ReceiveMessage` call before the `timeout` starts: the call counts like a busy worker and is stopped when `timeout` ends. A TERM during a graceful stop (USR1 or TSTP) also kills busy workers after `timeout`, even while the graceful stop waits for a `ReceiveMessage` call. The default `timeout` is 8 seconds. See [[Shutdown|Deployment#shutdown]] for platform shutdown windows.
 
 When a stop kills busy workers after `timeout`, Shoryuken logs a warning with their count, for example `Killing 2 busy workers after the 8s shutdown timeout`. When killed workers still run 1 second after the kill, it logs a warning for each processing group with such messages, for example `1 message(s) of killed workers still running in group default stay in flight until their visibility timeout`.
 
