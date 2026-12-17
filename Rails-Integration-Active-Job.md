@@ -8,7 +8,9 @@ For middleware and other configurations, you might want to create an initializer
 # config/initializers/shoryuken.rb
 
 Shoryuken.configure_server do |config|
-  # Replace the Rails and Active Job loggers so messages are logged wherever Shoryuken is logging
+  # Point the Rails and Active Job loggers at Shoryuken's logger so they log to the same target
+  # Note: this runs while Rails boots, before -L or logfile opens a log file, so with a log file Rails
+  #       and Active Job keep logging to stdout while Shoryuken writes the file.
   # Note: this entire block is only run by the processor, so we don't overwrite
   #       the logger when the app is running as usual.
 
