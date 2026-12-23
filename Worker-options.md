@@ -19,7 +19,7 @@ The `body_parser` value is checked on the worker's options merged with `Shoryuke
 
 The known worker option keys are [`queue`](#queue), `delete` (an alias of [`auto_delete`](#auto_delete)), [`auto_delete`](#auto_delete), [`auto_visibility_timeout`](#auto_visibility_timeout), [`retry_intervals`](#retry_intervals), [`batch`](#batch), [`body_parser`](#body_parser) and [`non_retryable_exceptions`](#non_retryable_exceptions).
 
-This applies to worker options only. An unknown global or group key only logs a warning (see [[Option validation|Shoryuken options#option-validation]] in [[Shoryuken options]]). For what to check before you upgrade, see [[Upgrading to 7.0]].
+This applies to worker options only. An unknown global or group key only logs a warning (see [[Option validation|Shoryuken options#option-validation]] in [[Shoryuken options]]). For what to check before you upgrade, see [[Unknown worker option keys raise|Upgrading to 8.0#unknown-worker-option-keys-raise]].
 
 ## Default worker options
 

@@ -124,7 +124,7 @@ In a group, Shoryuken knows only `concurrency`, `delay`, `polling_strategy` and 
 
 An unknown key, global or in a group, is not rejected. Shoryuken logs a warning, for example `Unknown option 'concurency' is ignored; check it for a typo`. So keys of your own in the options keep working.
 
-For what to check before you upgrade, see [[Upgrading to 7.0]].
+For what to check before you upgrade, see [[Global option validation|Upgrading to 8.0#global-option-validation]].
 
 ## Configuration file options
 
@@ -315,7 +315,7 @@ Shoryuken.active_job_fifo_message_deduplication = false
 
 Default: `nil`
 
-The executor that runs the workers and, for each processing group, the loop that fetches messages and hands them to the workers. With `nil`, Shoryuken uses its own `Concurrent::CachedThreadPool`. It does not have to be a concurrent-ruby executor (see [[Changes in 7.0.x Patch Releases|Upgrading to 7.0#changes-in-70x-patch-releases]]). Any object with these methods works:
+The executor that runs the workers and, for each processing group, the loop that fetches messages and hands them to the workers. With `nil`, Shoryuken uses its own `Concurrent::CachedThreadPool`. It does not have to be a concurrent-ruby executor (see [[launcher_executor accepts any executor|Upgrading to 8.0#launcher_executor-accepts-any-executor]]). Any object with these methods works:
 
 - `post { ... }` runs the block on another thread and returns without waiting for it. To reject the block, it raises `Concurrent::RejectedExecutionError`. When it rejects a worker's block, Shoryuken makes the message visible again. When it rejects a fetch loop's block, the processing group stops fetching messages. An executor that runs the block in the calling thread overflows the stack, because each fetch posts the next fetch from inside its block.
 - `running?` returns `false` once the executor is shut down.
