@@ -66,6 +66,7 @@ Shoryuken is a super-efficient AWS SQS thread-based message processor for Ruby.
 
 ## Migration & upgrade
 
+- [[Upgrading to 8.0]] - Upgrading to Shoryuken 8.0
 - [[Upgrading to 7.0]] - Upgrading to Shoryuken 7.0
 - [[From Sidekiq to Shoryuken]] - Migration guide from Sidekiq
 - [[Best Practices]] - Idempotency and reliability patterns
