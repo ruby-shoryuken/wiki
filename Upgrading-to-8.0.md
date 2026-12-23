@@ -64,7 +64,7 @@ This guide covers the breaking changes and other changes introduced in Shoryuken
 
 ### CLI rebuilt on OptionParser
 
-**Breaking:** The `shoryuken` CLI is built on the stdlib `OptionParser`; the `thor` dependency is gone ([#1166](https://github.com/ruby-shoryuken/shoryuken/pull/1166)). Commands and their prefixes, option names, short aliases and clusters, defaults, value parsing and error messages (with `Did you mean?`) stay the same, except for these differences:
+**Breaking:** The `shoryuken` CLI is built on the stdlib `OptionParser`; the `thor` dependency is gone ([#1166](https://github.com/ruby-shoryuken/shoryuken/pull/1166)). Commands and their prefixes, option names, short aliases and clusters, defaults and value parsing stay the same, except for these differences:
 
 - Help (`help`, `-h`, `--help`) lists the options with `--[no-]flag` and without Thor's brackets.
 - `-h` and `--help` after a command print its help: on 7.0.0 to 7.0.4 `shoryuken start -h` failed with `ERROR: "shoryuken start" was called with arguments ["-h"]` and exit status 0.
@@ -72,15 +72,15 @@ This guide covers the breaking changes and other changes introduced in Shoryuken
 - `-D N` as the first argument runs `start` with that delay; Thor took a leading `-D` for `help`.
 - An argument after `--` is never an option value: Thor gave it to an option left without one, so `start -q a -- b` processed the queues `a` and `b` and `start -L -- x` logged to `x`.
 
-Exit statuses change for an unknown command, an unknown option and an extra argument, and for `sqs` options before the command: see [Unknown command, option or argument exits 1](#unknown-command-option-or-argument-exits-1) and [sqs options must follow the command](#sqs-options-must-follow-the-command).
+Exit statuses change for an unknown command, an unknown option, an extra argument, a missing argument or option value, a non-numeric option value and an ambiguous command prefix, and for `sqs` options before the command; the message for an unknown option changes too. See [Unknown command, option or argument exits 1](#unknown-command-option-or-argument-exits-1) and [sqs options must follow the command](#sqs-options-must-follow-the-command).
 
 **Action Required:** Replace uses of the removed `tree` command. Check scripts that parse the help output, pass a leading `-D`, or rely on an option taking the value that follows `--`.
 
 ### shoryuken_class runs only registered workers
 
-**Breaking:** A message runs the worker class named in its `shoryuken_class` attribute only when that class is a worker registered for a queue: by its own `shoryuken_options`, for its `queue` or `default`, or by `Shoryuken.register_worker` ([#1232](https://github.com/ruby-shoryuken/shoryuken/pull/1232)). `Shoryuken::ActiveJob::JobWrapper` runs only on a queue it is registered for or on a queue with no registered worker. Otherwise the message runs the worker registered for its queue, and a warning names the class. A class that is not a worker is never instantiated. `JobWrapper` is registered for `default` when it loads and for a job's queue when the process sends that job. A process that runs jobs from another queue that also has a registered worker, without sending jobs to that queue, passes the jobs' messages to that worker: the jobs do not run. On 7.0.0 to 7.0.4 Shoryuken instantiated any class that the attribute named.
+**Breaking:** A message runs the worker class named in its `shoryuken_class` attribute only when that class is a worker registered for a queue: by its own `shoryuken_options`, for its `queue` or the `queue` of `Shoryuken.default_worker_options`, or by `Shoryuken.register_worker` ([#1232](https://github.com/ruby-shoryuken/shoryuken/pull/1232)). `Shoryuken::ActiveJob::JobWrapper` runs only on a queue it is registered for or on a queue with no registered worker. Otherwise the message runs the worker registered for its queue, and a warning names the class. A class that is not a worker is never instantiated. `JobWrapper` is registered for the `queue` of `Shoryuken.default_worker_options` (`default` unless you change it) when it loads, and for a job's queue when the process sends that job. A process that runs jobs from another queue that also has a registered worker, without sending jobs to that queue, passes the jobs' messages to that worker: the jobs do not run. On 7.0.0 to 7.0.4 Shoryuken instantiated any class that the attribute named.
 
-**Action Required:** A worker that is not registered for any queue must be registered for one of them. This includes a subclass that inherits its queue and does not call `shoryuken_options` itself: call `shoryuken_options` in it or register it with `Shoryuken.register_worker`. If a process runs ActiveJob jobs from a queue that has a registered worker of its own and never sends jobs to that queue, register `JobWrapper` for it: `Shoryuken.register_worker(queue, Shoryuken::ActiveJob::JobWrapper)`. See [[How the default registry picks the worker|Worker registry#how-the-default-registry-picks-the-worker]].
+**Action Required:** A worker that is not registered for any queue must be registered for one of them. This includes a subclass that inherits its queue and does not call `shoryuken_options` itself: call `shoryuken_options` in it or register it with `Shoryuken.register_worker`. If a process runs ActiveJob jobs from a queue that has a registered worker of its own and never sends jobs to that queue, register `JobWrapper` for it: `Shoryuken.register_worker(queue, Shoryuken::ActiveJob::JobWrapper)`. Register it before the queue's own worker: the last class registered for a queue runs messages without the `shoryuken_class` attribute (for example from SNS), and `register_worker` makes its class the last one. See [[How the default registry picks the worker|Worker registry#how-the-default-registry-picks-the-worker]].
 
 ### The [FAIL] lines go to stderr
 
@@ -132,9 +132,9 @@ Exit statuses change for an unknown command, an unknown option and an extra argu
 
 ### Unknown command, option or argument exits 1
 
-**Breaking:** `shoryuken` exits with status 1 on an unknown command, an unknown option or an extra argument ([#1102](https://github.com/ruby-shoryuken/shoryuken/pull/1102)). On 7.0.0 to 7.0.4 Thor printed the error and exited with status 0, for `start`, `version` and the `sqs` subcommands, so scripts and process managers took a command that did nothing for a success. An unknown option now fails with `Unknown switches`: 7.0.0 to 7.0.4 took `sqs ls --bogus` as the queue name prefix.
+**Breaking:** `shoryuken` exits with status 1 on an unknown command, an unknown option, an extra argument, a missing argument or option value, a non-numeric option value and an ambiguous command prefix ([#1102](https://github.com/ruby-shoryuken/shoryuken/pull/1102)). On 7.0.0 to 7.0.4 Thor printed the error and exited with status 0, for `start`, `version` and the `sqs` subcommands, so scripts and process managers took a command that did nothing for a success. An unknown option now fails with `Unknown switches`: `start --bogus` printed `ERROR: "shoryuken start" was called with arguments ["--bogus"]` on 7.0.0 to 7.0.4, and `sqs ls --bogus` took the option as the queue name prefix.
 
-**Action Required:** Fix commands and scripts that passed an unknown command, an unknown option or an extra argument and relied on the exit status 0.
+**Action Required:** Fix commands and scripts that relied on the exit status 0 for a bad command, option, argument or value.
 
 ### ActiveJob delays over 15 minutes raise InvalidDelayError
 
