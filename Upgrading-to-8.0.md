@@ -58,27 +58,29 @@ This guide covers the breaking changes and other changes introduced in Shoryuken
 
 ### Default worker options require String keys
 
-**Breaking:** `shoryuken check` and `shoryuken start` fail for a key of `Shoryuken.default_worker_options` that is not a String ([#1250](https://github.com/ruby-shoryuken/shoryuken/pull/1250)). Workers read these options with String keys, so on 7.0.0 to 7.0.4 a Symbol key was ignored without a warning: `Shoryuken.default_worker_options = { auto_delete: true }` and `Shoryuken.default_worker_options[:auto_delete] = true` had no effect. `check` prints `[FAIL] Shoryuken.default_worker_options takes String keys only: use 'auto_delete' instead of the Symbol key` and exits with status 1, and `Shoryuken::EnvironmentLoader.load_for_rails_console` raises `Shoryuken::Errors::InvalidConfigurationError`. `shoryuken start -d` exits with status 1 without `-r`; with `-r` the daemon logs the `[FAIL]` line to its logfile and stops while the launching command exits with status 0. Keys written after the CLI has booted, or in a process that runs neither `check` nor `start`, are not checked.
+**Breaking:** `shoryuken check` (new in 8.0) and `shoryuken start` fail for a key of `Shoryuken.default_worker_options` that is not a String ([#1250](https://github.com/ruby-shoryuken/shoryuken/pull/1250)). Workers read these options with String keys, so on 7.0.0 to 7.0.4 a Symbol key was ignored without a warning: `Shoryuken.default_worker_options = { auto_delete: true }` and `Shoryuken.default_worker_options[:auto_delete] = true` had no effect. `check` prints `[FAIL] Shoryuken.default_worker_options takes String keys only: use 'auto_delete' instead of the Symbol key` and exits with status 1, and `Shoryuken::EnvironmentLoader.load_for_rails_console` raises `Shoryuken::Errors::InvalidConfigurationError`. `shoryuken start -d` exits with status 1 without `-r`; with `-r` the daemon logs the `[FAIL]` line to its logfile and stops while the launching command exits with status 0. Keys written after the CLI has booted, or in a process that runs neither `check` nor `start`, are not checked.
 
 **Action Required:** Use String keys: `Shoryuken.default_worker_options = { 'auto_delete' => true }`. See [[Default worker options|Worker options#default-worker-options]].
 
 ### CLI rebuilt on OptionParser
 
-**Breaking:** The `shoryuken` CLI is built on the stdlib `OptionParser`; the `thor` dependency is gone ([#1166](https://github.com/ruby-shoryuken/shoryuken/pull/1166)). Commands and their prefixes, option names, short aliases and clusters, defaults, value parsing, error messages (with `Did you mean?`) and exit statuses stay the same, except for these differences:
+**Breaking:** The `shoryuken` CLI is built on the stdlib `OptionParser`; the `thor` dependency is gone ([#1166](https://github.com/ruby-shoryuken/shoryuken/pull/1166)). Commands and their prefixes, option names, short aliases and clusters, defaults, value parsing and error messages (with `Did you mean?`) stay the same, except for these differences:
 
 - Help (`help`, `-h`, `--help`) lists the options with `--[no-]flag` and without Thor's brackets.
-- `-h` and `--help` after a command print its help: `shoryuken start -h` was rejected as an unknown switch.
+- `-h` and `--help` after a command print its help: on 7.0.0 to 7.0.4 `shoryuken start -h` failed with `ERROR: "shoryuken start" was called with arguments ["-h"]` and exit status 0.
 - The `tree` command that Thor added is gone.
 - `-D N` as the first argument runs `start` with that delay; Thor took a leading `-D` for `help`.
 - An argument after `--` is never an option value: Thor gave it to an option left without one, so `start -q a -- b` processed the queues `a` and `b` and `start -L -- x` logged to `x`.
+
+Exit statuses change for an unknown command, an unknown option and an extra argument, and for `sqs` options before the command: see [Unknown command, option or argument exits 1](#unknown-command-option-or-argument-exits-1) and [sqs options must follow the command](#sqs-options-must-follow-the-command).
 
 **Action Required:** Replace uses of the removed `tree` command. Check scripts that parse the help output, pass a leading `-D`, or rely on an option taking the value that follows `--`.
 
 ### shoryuken_class runs only registered workers
 
-**Breaking:** A message runs the worker class named in its `shoryuken_class` attribute only when that class is a worker registered for a queue: by its own `shoryuken_options`, for its `queue` or `default`, or by `Shoryuken.register_worker` ([#1232](https://github.com/ruby-shoryuken/shoryuken/pull/1232)). `Shoryuken::ActiveJob::JobWrapper` runs only on a queue it is registered for or on a queue with no registered worker. Otherwise the message runs the worker registered for its queue, and a warning names the class. A class that is not a worker is never instantiated. On 7.0.0 to 7.0.4 Shoryuken instantiated any class that the attribute named.
+**Breaking:** A message runs the worker class named in its `shoryuken_class` attribute only when that class is a worker registered for a queue: by its own `shoryuken_options`, for its `queue` or `default`, or by `Shoryuken.register_worker` ([#1232](https://github.com/ruby-shoryuken/shoryuken/pull/1232)). `Shoryuken::ActiveJob::JobWrapper` runs only on a queue it is registered for or on a queue with no registered worker. Otherwise the message runs the worker registered for its queue, and a warning names the class. A class that is not a worker is never instantiated. `JobWrapper` is registered for `default` when it loads and for a job's queue when the process sends that job. A process that runs jobs from another queue that also has a registered worker, without sending jobs to that queue, passes the jobs' messages to that worker: the jobs do not run. On 7.0.0 to 7.0.4 Shoryuken instantiated any class that the attribute named.
 
-**Action Required:** A worker that is not registered for any queue must be registered for one of them. This includes a subclass that inherits its queue and does not call `shoryuken_options` itself: call `shoryuken_options` in it or register it with `Shoryuken.register_worker`. See [[How the default registry picks the worker|Worker registry#how-the-default-registry-picks-the-worker]].
+**Action Required:** A worker that is not registered for any queue must be registered for one of them. This includes a subclass that inherits its queue and does not call `shoryuken_options` itself: call `shoryuken_options` in it or register it with `Shoryuken.register_worker`. If a process runs ActiveJob jobs from a queue that has a registered worker of its own and never sends jobs to that queue, register `JobWrapper` for it: `Shoryuken.register_worker(queue, Shoryuken::ActiveJob::JobWrapper)`. See [[How the default registry picks the worker|Worker registry#how-the-default-registry-picks-the-worker]].
 
 ### The [FAIL] lines go to stderr
 
@@ -94,7 +96,7 @@ This guide covers the breaking changes and other changes introduced in Shoryuken
 
 ### perform signature check
 
-**Breaking:** `shoryuken check` fails, and `shoryuken start` logs a warning, for a worker of a configured queue whose `perform` cannot be called as `perform(sqs_msg, body)` (batch: `perform(sqs_msgs, bodies)`) ([#1200](https://github.com/ruby-shoryuken/shoryuken/pull/1200)). `check` prints, for example, `[FAIL] SigWorker#perform must accept (sqs_msg, body); it takes (name)` for a wrong signature and `[FAIL] TypoWorker must define perform(sqs_msg, body)` for a missing or non-public `perform`, and exits with status 1. On 7.0.0 to 7.0.4 such a worker passed `check` and failed on every message, which came back after each visibility timeout. A worker that defines `perform` only through `method_missing` also fails `check`; `start` still boots it.
+**Breaking:** `shoryuken check` fails, and `shoryuken start` logs a warning, for a worker of a configured queue whose `perform` cannot be called as `perform(sqs_msg, body)` (batch: `perform(sqs_msgs, bodies)`) ([#1200](https://github.com/ruby-shoryuken/shoryuken/pull/1200)). `check` prints, for example, `[FAIL] SigWorker#perform must accept (sqs_msg, body); it takes (name)` for a wrong signature and `[FAIL] TypoWorker must define perform(sqs_msg, body)` for a missing or non-public `perform`, and exits with status 1. On 7.0.0 to 7.0.4 `shoryuken start` booted such a worker without a warning, and it failed on every message, which came back after each visibility timeout. A worker that defines `perform` only through `method_missing` also fails `check`; `start` still boots it. `DefaultWorkerRegistry#workers` returns every worker class registered for the queue, the last registered one last; 7.0.0 to 7.0.4 returned only the last one.
 
 **Action Required:** Fix the `perform` that the `[FAIL]` line names. See [[Check the configuration|Shoryuken options#check-the-configuration]].
 
@@ -102,7 +104,7 @@ This guide covers the breaking changes and other changes introduced in Shoryuken
 
 **Breaking:** ActiveJob `set(wait:)` and `set(wait_until:)` round a delay up to whole seconds, as a raw worker `perform_in`/`perform_at` does, so a job never runs earlier than asked ([#1210](https://github.com/ruby-shoryuken/shoryuken/pull/1210)). On 7.0.0 to 7.0.4 they round to the nearest second: a FIFO delay under 0.5 seconds is sent with no delay, and a delay over 900 and under 900.5 seconds is sent with 900 seconds. From 0.5 and from 900.5 seconds they already raise an error. A delay of a fraction of a second on a FIFO queue now raises `Shoryuken::Errors::FifoDelayNotSupportedError`, and a delay over 900 and up to 901 seconds raises `Shoryuken::Errors::InvalidDelayError`.
 
-**Action Required:** None. See [[Rails Integration Active Job]].
+**Action Required:** A delay that 7.0.0 to 7.0.4 rounded down now raises: a delay of a fraction of a second on a FIFO queue, and a delay over 900 and under 900.5 seconds. Do not delay jobs on a FIFO queue (with `retry_on`, set `wait: 0`), and keep delays at 900 seconds or less. See [[Rails Integration Active Job]].
 
 ### Raw perform_in and perform_at delays
 
@@ -130,7 +132,7 @@ This guide covers the breaking changes and other changes introduced in Shoryuken
 
 ### Unknown command, option or argument exits 1
 
-**Breaking:** `shoryuken` exits with status 1 on an unknown command, an unknown option or an extra argument ([#1102](https://github.com/ruby-shoryuken/shoryuken/pull/1102)). On 7.0.0 to 7.0.4 Thor printed the error and exited with status 0, for `start`, `version` and the `sqs` subcommands, so scripts and process managers took a command that did nothing for a success. An unknown option now fails with `Unknown switches`: 7.0.0 to 7.0.4 took `sqs ls --bogus` as the queue name prefix. An argument after `--` that starts with `-` fails with `Unknown switches` too, so `sqs purge -- -queue` no longer reaches a queue whose name starts with `-`.
+**Breaking:** `shoryuken` exits with status 1 on an unknown command, an unknown option or an extra argument ([#1102](https://github.com/ruby-shoryuken/shoryuken/pull/1102)). On 7.0.0 to 7.0.4 Thor printed the error and exited with status 0, for `start`, `version` and the `sqs` subcommands, so scripts and process managers took a command that did nothing for a success. An unknown option now fails with `Unknown switches`: 7.0.0 to 7.0.4 took `sqs ls --bogus` as the queue name prefix.
 
 **Action Required:** Fix commands and scripts that passed an unknown command, an unknown option or an extra argument and relied on the exit status 0.
 
@@ -176,6 +178,6 @@ Daemon mode checks the merged options of the configuration file and the CLI ([#1
 
 ### Logger setters and the logfile option
 
-`Shoryuken.logger=` and `Shoryuken::Logging.logger=` set the same logger, and both apply in any order: the last one set wins, and `Shoryuken.logger` and `Shoryuken::Logging.logger` always return the same logger ([#1268](https://github.com/ruby-shoryuken/shoryuken/pull/1268)). `Shoryuken.logger = nil` now sets a null logger that writes to `/dev/null`; on 7.0.0 to 7.0.4 it stored `nil` and the reader fell back to `Shoryuken::Logging.logger`, so logging continued. `shoryuken -L <logfile>` (or `logfile` in the configuration file) now always points the log at the file: it replaces any logger set or read before it, for example in a Rails initializer, as in 6.2.1. A logger set in a `-r` file loads after `-L` and replaces it; 7.0.0 to 7.0.4 ignored `Shoryuken::Logging.logger=` in a `-r` file when `-v` was given, and the server kept logging to stdout.
+`Shoryuken.logger=` and `Shoryuken::Logging.logger=` set the same logger, and both apply in any order: the last one set wins, and `Shoryuken.logger` and `Shoryuken::Logging.logger` always return the same logger ([#1268](https://github.com/ruby-shoryuken/shoryuken/pull/1268)). `Shoryuken.logger = nil` now sets a null logger that writes to `/dev/null`; on 7.0.0 to 7.0.4 it stored `nil` and the reader fell back to `Shoryuken::Logging.logger`, so logging continued. `shoryuken -L <logfile>` (or `logfile` in the configuration file) now always points the log at the file: it replaces any logger set or read before it, for example in a Rails initializer, as in 6.2.1. On 7.0.0 to 7.0.4 `-L` kept a logger that had been read or set before the logfile was opened, so it was ignored or lost to a logger set in a Rails initializer. A logger set in a `-r` file loads after `-L` and replaces it; 7.0.0 to 7.0.4 ignored `Shoryuken::Logging.logger=` in a `-r` file when `-v` was given, and the server kept logging to stdout.
 
-**Action Required:** None. See [[Logging]].
+**Action Required:** If you set a logger in a Rails initializer and start the server with `-L` or `logfile`, the log file now replaces your logger: set it in a `-r` file instead, or drop `-L`. Code that sets `Shoryuken.logger = nil` now loses its logs: the null logger writes to `/dev/null`. See [[Logging]].
