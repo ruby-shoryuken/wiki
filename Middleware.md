@@ -10,6 +10,8 @@ class MyMiddleware
 end
 ```
 
+Shoryuken builds a new instance of each middleware for every message it processes (one per batch for a [[batch is enabled|Worker options#batch]] worker), so do not keep state between messages in instance variables.
+
 ### Registering a global middleware
 
 ```ruby
