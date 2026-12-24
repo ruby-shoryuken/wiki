@@ -1,0 +1,7 @@
+# zizmor configuration (https://docs.zizmor.sh/configuration/).
+rules:
+  # GitHub's self-repository form (`uses: $/.github/actions/x`) is newer than
+  # actionlint, which rejects it. Local actions keep the `./` form until
+  # actionlint supports the new form.
+  self-repository:
+    disable: true
