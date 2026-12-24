@@ -63,7 +63,7 @@ Set `timeout` below the time your platform waits before it kills the process, wi
 
 | Platform | Window | Setting |
 | -------- | ------ | ------- |
-| Heroku | 30 s | — |
+| Heroku | 30 s | none (fixed) |
 | Kubernetes | 30 s | `terminationGracePeriodSeconds` |
 | Amazon ECS | 30 s | `stopTimeout` |
 | Render | 30 s | `maxShutdownDelaySeconds` |
