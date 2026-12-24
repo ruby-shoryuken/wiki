@@ -71,10 +71,11 @@ This guide covers the breaking changes and other changes introduced in Shoryuken
 - The `tree` command that Thor added is gone.
 - `-D N` as the first argument runs `start` with that delay; Thor took a leading `-D` for `help`.
 - An argument after `--` is never an option value: Thor gave it to an option left without one, so `start -q a -- b` processed the queues `a` and `b` and `start -L -- x` logged to `x`.
+- An argument after `--` that starts with `-` is now an argument: on 7.0.0 to 7.0.4 Thor split a name of `-` plus only letters into switches when one of its letters was a short option of the command, and read a name that is itself an option as that option, so `shoryuken sqs purge -- -queue` printed `ERROR: "shoryuken sqs purge" was called with arguments ["-q", "-u", "-u"]` and exited with status 0 without purging anything, because the `e` of `-queue` is the `-e` endpoint option.
 
 Exit statuses change for an unknown command, an unknown option, an extra argument, a missing argument or option value, a non-numeric option value and an ambiguous command prefix, and for `sqs` options before the command; the message for an unknown option changes too. See [Unknown command, option or argument exits 1](#unknown-command-option-or-argument-exits-1) and [sqs options must follow the command](#sqs-options-must-follow-the-command).
 
-**Action Required:** Replace uses of the removed `tree` command. Check scripts that parse the help output, pass a leading `-D`, or rely on an option taking the value that follows `--`.
+**Action Required:** Replace uses of the removed `tree` command. Check scripts that parse the help output, pass a leading `-D`, rely on an option taking the value that follows `--`, or pass `sqs` a queue name that starts with `-` after `--`.
 
 ### shoryuken_class runs only registered workers
 

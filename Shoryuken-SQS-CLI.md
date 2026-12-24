@@ -18,7 +18,7 @@ The commands print their `[FAIL]` lines to stderr, in red when stderr is a termi
 
 The commands take a queue name, not a queue URL. Shoryuken looks up the URL of the name. In `dump`, `requeue`, `mv`, `purge` and `delete`, an unknown name fails with `[FAIL] The specified queue <name> does not exist` and exit status 1, on SQS and on ElasticMQ.
 
-An argument after `--` that starts with `-` fails with `Unknown switches`. So `shoryuken sqs purge -- -queue` does not reach a queue named `-queue`.
+Put `--` before a queue name that starts with `-`, as in `shoryuken sqs purge -- -queue`.
 
 `-e`/`--endpoint` sets the SQS endpoint for every command, over the `endpoint` in the [config file](#the-config-file). Its default is the `SHORYUKEN_SQS_ENDPOINT` environment variable. See [[Using a local mock SQS server]].
 
