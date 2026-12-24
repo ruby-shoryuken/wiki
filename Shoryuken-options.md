@@ -363,7 +363,7 @@ See [[Middleware]] and [[Lifecycle Events]].
 
 ### exception_handlers
 
-Each handler is called with the exception, the queue name and the SQS message when an error is raised while Shoryuken processes a message: always for an error of the body parser, and for an error of the server middleware or `perform` when no server middleware handles it (see [[Middleware]]). For a [[batch|Worker options#batch]] worker, the SQS message is an Array of the messages of the batch. The default list holds `Shoryuken::DefaultExceptionHandler`, which logs the error.
+Each handler is called with the exception, the queue name and the SQS message when an error is raised while Shoryuken processes a message: always for an error of the body parser, and for an error of the server middleware or `perform` when no server middleware handles it (see [[Middleware]]). For a [[batch|Worker options#batch]] worker, the SQS message is an Array of the messages of the batch. The default list holds `Shoryuken::DefaultExceptionHandler`, which logs the error. A failed read of the queue's visibility timeout does not reach the handlers: Shoryuken rescues `Aws::SQS::Errors::ServiceError` and `Seahorse::Client::NetworkingError` from that read and logs a warning (see the [[Timing middleware|Middleware#built-in-middleware]]).
 
 Some errors that a worker raises are handled by a server middleware, so the handlers are not called for them:
 
