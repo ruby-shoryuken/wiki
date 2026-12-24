@@ -96,7 +96,7 @@ module YourApp
 end
 ```
 
-By default, a new Rails 8 app sets `config.active_job.queue_adapter = :solid_queue` and `config.solid_queue.connects_to = { database: { writing: :queue } }` in `config/environments/production.rb`. The `queue_adapter` line wins over the setting in `config/application.rb`: in production, jobs go to Solid Queue, not to SQS. Delete both lines to use Shoryuken in every environment.
+By default, a new Rails 8 app sets `config.active_job.queue_adapter = :solid_queue` and `config.solid_queue.connects_to = { database: { writing: :queue } }` in `config/environments/production.rb`. The `queue_adapter` line wins over the setting in `config/application.rb`: in production, jobs go to Solid Queue, not to SQS. Delete both lines to use Shoryuken in every environment. Also remove `SOLID_QUEUE_IN_PUMA` from `config/deploy.yml`: a new Rails 8 app sets it there and `config/puma.rb` starts Solid Queue when it is set. With no `connects_to` line, Solid Queue does not find its tables and Puma stops.
 
 ### 4. Start Shoryuken
 
