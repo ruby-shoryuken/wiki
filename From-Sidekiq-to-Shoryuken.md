@@ -111,6 +111,8 @@ If your jobs are ActiveJob jobs, change only the queue adapter. The job classes 
 config.active_job.queue_adapter = :shoryuken
 ```
 
+By default, a new Rails 8 app sets `config.active_job.queue_adapter = :solid_queue` and `config.solid_queue.connects_to = { database: { writing: :queue } }` in `config/environments/production.rb`. The `queue_adapter` line wins over the setting in `config/application.rb`: in production, jobs go to Solid Queue, not to SQS. Delete both lines to use Shoryuken in every environment.
+
 See [[Rails Integration Active Job]].
 
 ## Things to check
