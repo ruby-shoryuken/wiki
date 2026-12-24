@@ -10,7 +10,7 @@ class MyMiddleware
 end
 ```
 
-Shoryuken builds a new instance of each middleware for every message it processes (one per batch for a [[batch is enabled|Worker options#batch]] worker), so do not keep state between messages in instance variables.
+Shoryuken builds a new instance of each middleware for every message it processes (one per batch for a [[batch|Worker options#batch]] worker), so do not keep state between messages in instance variables.
 
 ### Registering a global middleware
 
@@ -86,7 +86,7 @@ The default server chain holds, in this order:
 | `Shoryuken::Middleware::Server::ExponentialBackoffRetry` | Applies the worker's [retry_intervals](Worker-options#retry_intervals) |
 | `Shoryuken::Middleware::Server::AutoDelete` | Deletes the message after success when [auto_delete](Worker-options#auto_delete) is on |
 | `Shoryuken::Middleware::Server::AutoExtendVisibility` | Extends the visibility timeout when [auto_visibility_timeout](Worker-options#auto_visibility_timeout) is on |
-| `Shoryuken::Middleware::Server::ActiveRecord` | Returns ActiveRecord connections to the pool after each message. Added only when `ActiveRecord::Base` is defined |
+| `Shoryuken::Middleware::Server::ActiveRecord` | Returns ActiveRecord connections to the pool after each message (once per batch for a `batch: true` worker). Added only when `ActiveRecord::Base` is defined |
 
 The four option-based middleware do nothing for a worker that does not use the option. Use `chain.remove` or `chain.insert_before` with these class names to change the default chain.
 
