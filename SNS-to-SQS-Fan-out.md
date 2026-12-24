@@ -27,7 +27,7 @@ sns.set_subscription_attributes(
 )
 ```
 
-With raw message delivery, SNS sends at most 10 message attributes to the queue, and discards a message that has more (see [Amazon SNS raw message delivery](https://docs.aws.amazon.com/sns/latest/dg/sns-large-payload-raw-message-delivery.html)).
+With raw message delivery, SNS sends at most 100 message attributes to the queue, and discards a message that has more (see [Amazon SNS raw message delivery](https://docs.aws.amazon.com/sns/latest/dg/sns-large-payload-raw-message-delivery.html)).
 
 ## Without raw message delivery
 
