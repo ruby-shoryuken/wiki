@@ -6,16 +6,21 @@ on:
       - main
   workflow_dispatch:  # Allow manual trigger
 
+permissions: {}
+
 jobs:
   sync:
     runs-on: ubuntu-latest
+    # The job token only reads this repository; the wiki push below authenticates
+    # with WIKI_SYNC_TOKEN, which also carries the write access it needs.
     permissions:
-      contents: write
+      contents: read
     steps:
       - name: Checkout wiki repo
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           path: wiki-repo
+          persist-credentials: false
 
       - name: Checkout GitHub wiki
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -23,6 +28,9 @@ jobs:
           repository: ruby-shoryuken/shoryuken.wiki
           path: github-wiki
           token: ${{ secrets.WIKI_SYNC_TOKEN }}
+          # The commit below is pushed with this token, so its credentials must
+          # stay in .git/config.
+          persist-credentials: true
 
       - name: Sync to GitHub wiki
         run: |
