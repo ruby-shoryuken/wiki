@@ -30,3 +30,5 @@ end
 ```
 
 Queue URLs and ARNs let you consume messages from multiple regions (and accounts).
+
+For an ARN, Shoryuken builds the queue URL from the region, account ID and queue name in the ARN, with the AWS SQS endpoint of that region. ARNs of the China regions (`arn:aws-cn:sqs:cn-north-1:...`) and the isolated AWS regions work too.
