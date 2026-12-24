@@ -46,3 +46,16 @@ bundle exec shoryuken -R -C config/shoryuken.yml
 - Shoryuken does not set `wait_time_seconds` by default. To use long polling, see [[Long Polling]].
 - To scale, set [[concurrency|Shoryuken options#concurrency]] and run more processes. To poll queues independently of each other, use [[Processing Groups]].
 - To run code around each message, use [[Middleware]].
+
+## How do I rate-limit a queue?
+
+Shoryuken has no built-in rate limiter. The usual answer is to cap how many of the queue's jobs run at the same time: put the queue in its own processing group with a low `concurrency`. See [[Processing Groups]].
+
+`concurrency` counts how many jobs run at the same time, not how many run per second, and defaults to 25. The limit is per group and per process: a queue can run up to its group's `concurrency` times the number of Shoryuken processes at the same time. A `batch: true` worker takes one slot per batch.
+
+To limit how many messages run per unit of time instead, do one of these:
+
+- Fetch side: a [[custom polling strategy|Polling strategies#custom-polling-strategy]] counts the messages each fetch returned (`messages_found`) and can return `nil` from `next_queue` to skip fetches.
+- Worker side: a [[middleware|Middleware#rejecting-messages-with-a-middleware]] added with `chain.prepend` sets `sqs_msg.visibility_timeout` to how long a message should wait and does not `yield`, so the worker does not run and SQS delivers the message again later. Each such delivery counts as a receive, so with a redrive policy a message can reach the dead-letter queue before it ever runs.
+
+Both options count inside one process. For a limit across processes, keep the count in a store the processes share; Shoryuken does not provide one.
