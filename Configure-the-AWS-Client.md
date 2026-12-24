@@ -38,6 +38,7 @@ What `standard` changes for a Shoryuken process:
 - A brief SQS error fails more enqueues: an error that `legacy` retried through fails under `standard`. `send_message`, `perform_async` and the `:shoryuken` adapter raise. On `ShoryukenConcurrentSendAdapter` a failed `perform_later` goes to the adapter's error handler instead (by default a log line, and the job is not sent); `perform_all_later` raises as with `:shoryuken`. See [[Rails Integration Active Job]].
 - A failed delete (`auto_delete`, `delete_message_batch`) raises and the message runs again after its visibility timeout: a duplicate, not a loss.
 - With [[auto_visibility_timeout|Worker options#auto_visibility_timeout]], a brief SQS error can make the extend fail, so the message can become visible while the job still runs (a duplicate).
+- A brief SQS error can also make the visibility-timeout lookup fail; the job still runs, but with [[auto_visibility_timeout|Worker options#auto_visibility_timeout]] its visibility is not extended, so the message can become visible while the job still runs (a duplicate).
 
 To use `legacy` instead, set `retry_mode` like any other client option:
 
