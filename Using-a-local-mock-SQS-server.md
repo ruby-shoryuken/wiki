@@ -52,12 +52,12 @@ pip install moto[server]
 To run it:
 
 ```shell
-moto_server sqs -p 4576 -H localhost
+moto_server -p 4576 -H localhost
 ```
 
 ### Configure Shoryuken to use `moto`
 
-Set the `endpoint` of the SQS client to your local `moto` instance. We will also have to disable MD5 checks from `send_message*` calls in the AWS SDK.
+Set the `endpoint` of the SQS client to your local `moto` instance.
 
 #### Configure Client
 
@@ -67,8 +67,7 @@ Shoryuken.configure_client do |config|
     region: ENV["AWS_REGION"],
     access_key_id: ENV["AWS_ACCESS_KEY_ID"],
     secret_access_key: ENV["AWS_SECRET_ACCESS_KEY"],
-    endpoint: 'http://localhost:4576',
-    verify_checksums: false
+    endpoint: 'http://localhost:4576'
   )
 end
 ```
@@ -81,8 +80,7 @@ Shoryuken.configure_server do |config|
     region: ENV["AWS_REGION"],
     access_key_id: ENV["AWS_ACCESS_KEY_ID"],
     secret_access_key: ENV["AWS_SECRET_ACCESS_KEY"],
-    endpoint: 'http://localhost:4576',
-    verify_checksums: false
+    endpoint: 'http://localhost:4576'
   )
 end
 ```
