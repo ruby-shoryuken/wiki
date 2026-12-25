@@ -38,7 +38,7 @@ end
 
 Yes, Shoryuken supports [Active Job](http://edgeguides.rubyonrails.org/active_job_basics.html)! This means that you can put your jobs in processor-agnostic `ActiveJob::Base` subclasses, and change processors whenever you want (or better yet, switch to Shoryuken from another processor easily!).
 
-It works as expected once your [queuing backend is set](http://edgeguides.rubyonrails.org/active_job_basics.html#setting-the-backend) to `:shoryuken`. Just put your job in `app/jobs`. Here is an example:
+It works as expected once your [queuing backend is set](http://edgeguides.rubyonrails.org/active_job_basics.html#alternate-queuing-backends) to `:shoryuken`. Just put your job in `app/jobs`. Here is an example:
 
 ```ruby
 # app/jobs/process_photo_job.rb
@@ -68,7 +68,7 @@ end
 
 ### Active Job Queue Name Support
 
-*Note:* Active Job allows you to [prefix the queue names](http://edgeguides.rubyonrails.org/active_job_basics.html#queues) of all jobs. Shoryuken supports this behavior natively. By default, though, queue names defined in the config file (or passed to the CLI), are not prefixed similarly. To have Shoryuken honor Active Job prefixes, you must enable that option explicitly. A good place to do that in Rails is in an initializer:
+*Note:* Active Job allows you to [prefix the queue names](http://edgeguides.rubyonrails.org/active_job_basics.html#naming-queues) of all jobs. Shoryuken supports this behavior natively. By default, though, queue names defined in the config file (or passed to the CLI), are not prefixed similarly. To have Shoryuken honor Active Job prefixes, you must enable that option explicitly. A good place to do that in Rails is in an initializer:
 
 ```ruby
 # config/initializers/shoryuken.rb
