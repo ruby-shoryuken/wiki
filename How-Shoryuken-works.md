@@ -42,7 +42,7 @@ SQS hides a message from other consumers for its visibility timeout: the queue's
 
 ### Keeping a long job hidden
 
-With `auto_visibility_timeout` on, a timer resets the visibility timeout to its full value before it ends, so a long job keeps its message hidden while it runs. SQS caps the total at 12 hours from the receive: after that the message becomes visible whatever the extensions. It does not run for batch workers. For ActiveJob jobs the option belongs to `Shoryuken::ActiveJob::JobWrapper`, not to the job class: `Shoryuken.default_worker_options` reaches the wrapper only when you set it before the wrapper loads (see [[auto_visibility_timeout|Worker options#auto_visibility_timeout]], [[Best Practices]] and [[Worker registry]]).
+With `auto_visibility_timeout` on, a timer resets the visibility timeout to its full value before it ends, so a long job keeps its message hidden while it runs. SQS caps the total at 12 hours from the receive: after that the message becomes visible whatever the extensions. The timer does not run for batch workers. For ActiveJob jobs the option belongs to `Shoryuken::ActiveJob::JobWrapper`, not to the job class: `Shoryuken.default_worker_options` reaches the wrapper only when you set it before the wrapper loads (see [[auto_visibility_timeout|Worker options#auto_visibility_timeout]], [[Best Practices]] and [[Default worker options|Worker options#default-worker-options]]).
 
 ### When the worker raises
 
