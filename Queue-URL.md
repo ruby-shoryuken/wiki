@@ -1,6 +1,6 @@
 The preferred way to configure queues in Shoryuken is by name. Shoryuken also accepts queue URLs and ARNs, for example `arn:aws:sqs:us-east-1:account-id:queue-name`:
 
-### Via shoryuken.yml
+## Via shoryuken.yml
 
 ```yaml
 concurrency: 25
@@ -9,13 +9,13 @@ queues:
   - ['https://sqs.us-east-1.amazonaws.com/account-id/queue-name', 1]
 ```
 
-### Via CLI
+## Via CLI
 
 ```shell
 shoryuken -r ./workers.rb -q https://sqs.us-east-1.amazonaws.com/account-id/queue-name
 ```
 
-### Worker
+## Worker
 
 ```ruby
 class Worker
