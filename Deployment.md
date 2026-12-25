@@ -12,7 +12,7 @@ Then:
 heroku ps:scale worker=1
 ```
 
-Shoryuken does not require a `web` process, so you can disable `web`, in case you don't need it.
+Shoryuken does not require a `web` process, so you can disable `web`, in case you do not need it.
 
 ```shell
 heroku ps:scale web=0

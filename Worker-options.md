@@ -1,4 +1,4 @@
-*Note:* `shoryuken_options` is only available in Shoryuken workers. It isn't supported in [[Active Job jobs|Rails Integration Active Job]].
+*Note:* `shoryuken_options` is only available in Shoryuken workers. It is not supported in [[Active Job jobs|Rails Integration Active Job]].
 
 ## Option validation
 
@@ -85,7 +85,7 @@ The inline executor (`Shoryuken::Worker::InlineExecutor`, see [[Shoryuken Inline
 
 Default: `false`
 
-When it's enabled, Shoryuken auto deletes messages after their consumption, but only when no exception reaches the `AutoDelete` middleware. A server middleware added with `chain.add` runs inside `AutoDelete`: when it rescues an exception of the worker and does not raise it again, the message is deleted. See [[Middleware]].
+When it is enabled, Shoryuken auto deletes messages after their consumption, but only when no exception reaches the `AutoDelete` middleware. A server middleware added with `chain.add` runs inside `AutoDelete`: when it rescues an exception of the worker and does not raise it again, the message is deleted. See [[Middleware]].
 
 As `auto_delete` is `false` by default, remember to set it to `true` or call `sqs_msg.delete` before ending the `perform` method, otherwise, the messages will get back to the queue, becoming available to be consumed again.
 
@@ -115,7 +115,7 @@ The `perform` method of a batch worker takes two arguments, `(sqs_msgs, bodies)`
 
 If you are using a custom middleware, check [[Middleware]], the `sqs_msg` and `body` are arrays when `batch=true`.
 
-Another important observation regarding batchable workers is if one of your messages causes an exception, consequently `auto_delete` won't be executed for any message.
+Another important observation regarding batchable workers is if one of your messages causes an exception, consequently `auto_delete` will not be executed for any message.
 
 ### body_parser
 
@@ -154,16 +154,16 @@ For a queue that can get bodies that your parser rejects, use `:text` and parse 
 
 Default: `false`
 
-Although I strongly recommend setting the [visibility timeout](http://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/AboutVT.html) to a nice long value, sometimes we can't control it. So, for these cases, you can enable the `auto_visibility_timeout` by setting its value to `true`.
+Although I strongly recommend setting the [visibility timeout](http://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/AboutVT.html) to a nice long value, sometimes we cannot control it. So, for these cases, you can enable the `auto_visibility_timeout` by setting its value to `true`.
 
-When it's enabled, 5 seconds before the message's visibility timeout expires, Shoryuken will reset it to its original value again. With a visibility timeout of 5 seconds or less, the reset runs at half the timeout instead; with 0 or less, Shoryuken logs a warning and does not extend. Shoryuken reads the timeout from the queue when no receive-time `visibility_timeout` is set; when that read fails with `Aws::SQS::Errors::ServiceError` or `Seahorse::Client::NetworkingError`, it logs `Not auto-extending visibility for <queue>/<message id>: could not read its visibility timeout` at WARN level and runs the job without extending. Any other error from the read fails the job. When the read or the reset fails and the job runs longer than the visibility timeout, the message can become visible while the job still runs and be processed again; how long the SDK retries the reset before giving up depends on the retry mode (see [[Retries of the AWS SDK|Configure the AWS Client#retries-of-the-aws-sdk]]).
+When it is enabled, 5 seconds before the message's visibility timeout expires, Shoryuken will reset it to its original value again. With a visibility timeout of 5 seconds or less, the reset runs at half the timeout instead; with 0 or less, Shoryuken logs a warning and does not extend. Shoryuken reads the timeout from the queue when no receive-time `visibility_timeout` is set; when that read fails with `Aws::SQS::Errors::ServiceError` or `Seahorse::Client::NetworkingError`, it logs `Not auto-extending visibility for <queue>/<message id>: could not read its visibility timeout` at WARN level and runs the job without extending. Any other error from the read fails the job. When the read or the reset fails and the job runs longer than the visibility timeout, the message can become visible while the job still runs and be processed again; how long the SDK retries the reset before giving up depends on the retry mode (see [[Retries of the AWS SDK|Configure the AWS Client#retries-of-the-aws-sdk]]).
 
 That timeout is the `visibility_timeout` set for the queue or its group in [[sqs_client_receive_message_opts|Receive Message options]], the timeout the message was received with. Without one, it is the queue's `VisibilityTimeout`.
 
-> Be generous while configuring the default visibility_timeout for a queue. If your worker in the worst case takes 2 minutes to consume a message, set the visibility_timeout to at least 4 minutes. It doesn't hurt and it will be better than having the same message being consumed more than the expected.
+> Be generous while configuring the default visibility_timeout for a queue. If your worker in the worst case takes 2 minutes to consume a message, set the visibility_timeout to at least 4 minutes. It does not hurt and it will be better than having the same message being consumed more than the expected.
 > <http://www.pablocantero.com/blog/2014/11/29/sqs-to-the-rescue/>
 
-*Note:* This feature isn't supported when using [[batch=true|Worker options#batch]].
+*Note:* This feature is not supported when using [[batch=true|Worker options#batch]].
 
 ### retry_intervals
 
@@ -173,7 +173,7 @@ If a worker raises an exception while consuming a message, and does not delete t
 
 But if you want to increase or decrease the next time a failing message will be available to be consumed again, you can use `retry_intervals` to implement an [exponential backoff](https://en.wikipedia.org/wiki/Exponential_backoff).
 
-*Note:* This feature isn't supported when using [[batch=true|Worker options#batch]].
+*Note:* This feature is not supported when using [[batch=true|Worker options#batch]].
 
 ```ruby
 shoryuken_options retry_intervals: [300, 1200, 3600] # 5.minutes, 20.minutes and 1.hour
@@ -184,7 +184,7 @@ shoryuken_options retry_intervals: ->(attempts) { calculate_next_attempt_interva
 
 A failure that is retried with backoff is logged and does not reach [[exception_handlers|Shoryuken options#exception_handlers]].
 
-Keep in mind that Amazon SQS does not officially support exponential backoff, it's something implemented in Shoryuken using the [visibility Timeout](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/AboutVT.html), which can be extended to up to 12 hours. If your interval exceeds the [12 hour maximum](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_ChangeMessageVisibility.html), Shoryuken will automatically cap it to the maximum allowed.
+Keep in mind that Amazon SQS does not officially support exponential backoff, it is something implemented in Shoryuken using the [visibility Timeout](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/AboutVT.html), which can be extended to up to 12 hours. If your interval exceeds the [12 hour maximum](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_ChangeMessageVisibility.html), Shoryuken will automatically cap it to the maximum allowed.
 
 ### non_retryable_exceptions
 

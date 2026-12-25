@@ -4,8 +4,7 @@ If you have a queue configured as a [FIFO Queue](https://docs.aws.amazon.com/AWS
 
 If you send a message using [[perform_async|Sending a message]] or [[ActiveJob|Rails Integration Active Job]], Shoryuken will automatically set the Message Group ID to `ShoryukenMessage` and the Message Deduplication ID to a SHA-256 hash of the message body (for ActiveJob, without `job_id` and `enqueued_at`).
 
-If you want to set specific values to Message Group ID and Message Deduplication ID,
-you should use `send_message` instead:
+To set your own values, pass `message_group_id` and `message_deduplication_id` to `perform_async` or `send_message`:
 
 ```ruby
 MyWorker.perform_async(
@@ -20,6 +19,8 @@ Shoryuken::Client.queues('queue.fifo').send_message(
   message_deduplication_id: 'id'
 )
 ```
+
+For ActiveJob, use `.set` (see [[Set SQS SendMessage parameters with .set|Rails Integration Active Job#set-sqs-sendmessage-parameters-with-set]]).
 
 ### ActiveJob adapters and group order
 
@@ -48,7 +49,7 @@ A batch can hold messages of several Message Group IDs. If the worker raises an 
 
 ## Receiving messages
 
-There's no special configuration needed to receive FIFO messages, you only need to configure the queue in the [[same way you would if it was a standard queue|Shoryuken options#queues]].
+There is no special configuration needed to receive FIFO messages, you only need to configure the queue in the [[same way you would if it was a standard queue|Shoryuken options#queues]].
 
 ### Process one by one
 

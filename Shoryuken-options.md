@@ -14,7 +14,7 @@ queues:
   - queue1
 ```
 
-When using a configuration file, you must pass it via CLI `shoryuken -C config/shoryuken.yml`, otherwise Shoryuken won't use it. When both set the same option, the CLI value wins.
+When using a configuration file, you must pass it via CLI `shoryuken -C config/shoryuken.yml`, otherwise Shoryuken will not use it. Exception: when Ruby code sets neither the `aws` options nor the SQS client, the `aws` section is still read from `config/shoryuken.yml` even without `-C` (see [aws](#aws)). When the configuration file and the CLI set the same option, the CLI value wins.
 
 Some options available in the configuration file are not available in the CLI (for example `groups` and `aws`).
 
@@ -288,7 +288,7 @@ If you want to reduce the number of requests against SQS (therefore reducing you
 Shoryuken.cache_visibility_timeout = true
 ```
 
-With `cache_visibility_timeout` enabled, every time you change the visibility timeout in SQS, you will need to restart Shoryuken, otherwise, it won't get updated.
+With `cache_visibility_timeout` enabled, every time you change the visibility timeout in SQS, you will need to restart Shoryuken, otherwise, it will not get updated.
 
 ### active_job_queue_name_prefixing
 
