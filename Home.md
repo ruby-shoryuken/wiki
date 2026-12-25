@@ -19,6 +19,7 @@ Shoryuken is a super-efficient AWS SQS thread-based message processor for Ruby.
 
 - [[Worker options]] - Worker configuration (`shoryuken_options`)
 - [[Shoryuken options]] - Global configuration and CLI options
+- [[Configuration reference]] - Every setting with its default and where to set it
 - [[Processing Groups]] - Group queues with separate concurrency
 - [[FIFO Queues]] - FIFO queue support and configuration
 - [[Queue URL]] - Configure queues by URL
