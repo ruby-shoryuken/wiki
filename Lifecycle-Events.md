@@ -1,4 +1,4 @@
-Shoryuken fires process lifecycle events when starting up and shutting down:
+Shoryuken fires process lifecycle events at startup, when it quiets and shuts down, and during processing:
 
 ```ruby
 Shoryuken.configure_server do |config|

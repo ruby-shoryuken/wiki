@@ -71,6 +71,6 @@ INT (for example Ctrl+C in a terminal) does the same as TERM.
 
 A `TSTP` quiet fires only `quiet`: the `shutdown` and `stopped` events run on the `USR1`, `TERM` or `INT` that does the full stop. `USR1` after a `TSTP` quiet does not fire `quiet` again; `TERM` and `INT` never fire it.
 
-A signal that arrives after a stop has completed fires no events. For example, `TERM` after a completed `USR1` stop only exits the process: the `shutdown` and `stopped` handlers do not run again.
+A signal that arrives after a stop has completed fires no events: the `shutdown` and `stopped` handlers do not run again.
 
 See [[Lifecycle Events]].
