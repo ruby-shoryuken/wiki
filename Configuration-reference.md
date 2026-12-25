@@ -14,10 +14,10 @@ This page lists every public Shoryuken setting with its default and where to set
 | `concurrency` | `25` | `concurrency` | `-c` | - | Processing threads per group | [[Shoryuken options]] |
 | `delay` | `0.0` | `delay` | `-D` | - | Seconds to pause fetching from an empty queue | [[Shoryuken options]] |
 | `timeout` | `8` | `timeout` | `-t` | - | Seconds to wait for busy workers on shutdown | [[Shoryuken options]] |
-| `queues` | `[]` | `queues` | `-q` | `Shoryuken.add_queue` | Queues to fetch messages from, with optional weights | [[Shoryuken options]] |
+| `queues` | `[]` | `queues` | `-q` | `Shoryuken.add_queue` (after `add_group`) | Queues to fetch messages from, with optional weights | [[Shoryuken options]] |
 | `groups` | none | `groups` | - | `Shoryuken.add_group` | Processing groups: queues with their own concurrency, delay and polling strategy | [[Processing Groups]] |
-| `polling_strategy` | `WeightedRoundRobin` | `polling_strategy` | - | - | How a group chooses which queue to fetch from; the global value applies to the `default` group only | [[Polling strategies]] |
-| `thread_priority` | `-1` | `thread_priority` | - | `Shoryuken.thread_priority=` | Thread priority of the threads that run jobs: higher is scheduled before lower, `-1` is below Ruby's default `0`; the Ruby setter wins over YAML | [[Shoryuken options]] |
+| `polling_strategy` | `WeightedRoundRobin` | `polling_strategy` | - | - | How a group chooses which queue to fetch from; the global value applies to the `default` group only (see Group and queue settings) | [[Polling strategies]] |
+| `thread_priority` | `-1` | `thread_priority` | - | `Shoryuken.thread_priority=` | Thread priority of the threads that run jobs: a hint that higher runs more often than lower, `-1` is below the main thread's `0`; the Ruby setter wins over YAML | [[Shoryuken options]] |
 | `aws` | `{}` | `aws` | - | `Shoryuken.options[:aws]` | Options passed to `Aws::SQS::Client.new` when `Shoryuken.sqs_client` is not set | [[Shoryuken options]] |
 | `require` | none | `require` | `-r` | - | A file to require, or a directory of worker files to require | [[Shoryuken options]] |
 | `logfile` | none (logs to STDOUT) | `logfile` | `-L` | - | Path of the log file | [[Logging]] |
@@ -42,7 +42,7 @@ This page lists every public Shoryuken setting with its default and where to set
 | `worker_registry` | a `Shoryuken::DefaultWorkerRegistry` instance | `Shoryuken.worker_registry=` | Finds the worker class that runs each message | [[Worker registry]] |
 | `exception_handlers` | `[Shoryuken::DefaultExceptionHandler]` | `Shoryuken.exception_handlers` | Handlers called with the exception, queue and message when processing fails, except errors handled by `retry_intervals` backoff or `non_retryable_exceptions` | [[Shoryuken options]] |
 | `sqs_client` | built from the `aws` options at first use | `Shoryuken.sqs_client=` | The SQS client | [[Configure the AWS Client]] |
-| `sqs_client_receive_message_opts` | `{}` | `Shoryuken.sqs_client_receive_message_opts=` | Extra options for `receive_message` calls; the setter sets them for the `default` group | [[Receive Message options]] |
+| `sqs_client_receive_message_opts` | `{}` | `Shoryuken.sqs_client_receive_message_opts=` | Extra options for `receive_message` calls; the setter sets them for the `default` group (see Group and queue settings) | [[Receive Message options]] |
 | `logger` | STDOUT, `INFO` | `Shoryuken.logger=` | The logger | [[Logging]] |
 | `default_worker_options` | the worker defaults below | `Shoryuken.default_worker_options` | Defaults for `shoryuken_options`; a worker takes a copy when its class calls `shoryuken_options`, so set them before workers load | [[Worker options]] |
 | `server_middleware` | `Timing`, `NonRetryableException`, `ExponentialBackoffRetry`, `AutoDelete`, `AutoExtendVisibility`, plus `ActiveRecord` when `ActiveRecord::Base` is loaded | `Shoryuken.server_middleware` | Middleware chain around `perform` | [[Middleware]] |
@@ -56,11 +56,11 @@ This page lists every public Shoryuken setting with its default and where to set
 | --- | --- | --- | --- | --- | --- |
 | `concurrency` | global `concurrency` | `groups.<name>.concurrency` | `Shoryuken.add_group(name, concurrency)` | Threads this group uses | [[Processing Groups]] |
 | `delay` | global `delay` | `groups.<name>.delay` | `Shoryuken.add_group(name, delay:)` | Seconds this group pauses a queue after an empty fetch | [[Processing Groups]] |
-| `polling_strategy` | global `polling_strategy` for the `default` group, else `WeightedRoundRobin` | `groups.<name>.polling_strategy` | `Shoryuken.add_group(name, polling_strategy:)` | How this group chooses which queue to fetch from | [[Processing Groups]] |
+| `polling_strategy` | global `polling_strategy` for the `default` group, else `WeightedRoundRobin` (see the note below) | `groups.<name>.polling_strategy` | `Shoryuken.add_group(name, polling_strategy:)` | How this group chooses which queue to fetch from | [[Processing Groups]] |
 | `queues` | `[]` | `groups.<name>.queues` | `Shoryuken.add_queue(queue, weight, group)` | Queues this group fetches | [[Processing Groups]] |
 
 - Top-level `queues` and `-q` go into a group named `default`; `Shoryuken.add_group('default')` uses the same name. Only that group falls back to the global `polling_strategy` and gets the receive options set with `Shoryuken.sqs_client_receive_message_opts=`. A `default` group under `groups:` in YAML is a different group: it falls back to `WeightedRoundRobin`, like a group with any other name, and does not get those receive options.
-- A queue from YAML or the CLI gets weight 1 unless you give one: `[name, weight]` in YAML, `-q name,weight` on the CLI. A weight below 1 becomes 1. In Ruby, `Shoryuken.add_queue(queue, weight, group)` takes the weight as a required argument.
+- A queue from YAML or the CLI gets weight 1 unless you give one: `[name, weight]` in YAML, `-q name,weight` on the CLI. A weight below 1 becomes 1. In Ruby, `Shoryuken.add_queue(queue, weight, group)` takes the weight as a required argument and adds to a group that must already exist: call `Shoryuken.add_group` first.
 - Receive options apply per group or per queue: `Shoryuken.sqs_client_receive_message_opts[:group_name] = { ... }` (a Symbol for groups from YAML) or `['queue-name'] = { ... }`. A queue entry replaces the group entry; the two are not merged.
 
 ## Worker options
@@ -78,4 +78,4 @@ Worker options are set per worker class with `shoryuken_options`. There is no YA
 | `body_parser` | `:text` | How the message body is parsed before `perform` | [[Worker options]] |
 | `non_retryable_exceptions` | `nil` | Exceptions for which Shoryuken deletes the message at once instead of retrying; not for `body_parser` errors | [[Worker options]] |
 
-`shoryuken_options` does not apply to ActiveJob classes (see [[Rails Integration Active Job]]): the `:shoryuken` adapter sends their jobs through `Shoryuken::ActiveJob::JobWrapper`, which sets `auto_delete: true` and `body_parser: :json`.
+`shoryuken_options` does not apply to ActiveJob classes (see [[Worker options]]): the `:shoryuken` adapter (see [[Rails Integration Active Job]]) sends their jobs through `Shoryuken::ActiveJob::JobWrapper`, which sets `auto_delete: true` and `body_parser: :json`.
