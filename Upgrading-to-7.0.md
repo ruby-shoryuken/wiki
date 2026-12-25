@@ -101,7 +101,8 @@ FIFO queues do not support per-message `DelaySeconds`. Previously, this would ca
 **Before (Shoryuken 6.x):**
 
 ```ruby
-# With :shoryuken, raises Aws::SQS::Errors::InvalidParameterValue: SQS rejects DelaySeconds on a FIFO queue
+# The :shoryuken adapter raises Aws::SQS::Errors::InvalidParameterValue:
+# SQS rejects DelaySeconds on a FIFO queue
 MyJob.set(wait: 3.seconds).perform_later
 ```
 
