@@ -16,8 +16,8 @@ This page lists every public Shoryuken setting with its default and where to set
 | `timeout` | `8` | `timeout` | `-t` | - | Seconds to wait for busy workers on shutdown | [[Shoryuken options]] |
 | `queues` | `[]` | `queues` | `-q` | `Shoryuken.add_queue` (after `add_group`) | Queues to fetch messages from, with optional weights | [[Shoryuken options]] |
 | `groups` | none | `groups` | - | `Shoryuken.add_group` | Processing groups: queues with their own concurrency, delay and polling strategy | [[Processing Groups]] |
-| `polling_strategy` | `WeightedRoundRobin` | `polling_strategy` | - | - | How a group chooses which queue to fetch from; the global value applies to the `default` group only (see Group and queue settings) | [[Polling strategies]] |
-| `thread_priority` | `-1` | `thread_priority` | - | `Shoryuken.thread_priority=` | Thread priority of the threads that run jobs: a hint that higher runs more often than lower, `-1` is below the main thread's `0`; the Ruby setter wins over YAML | [[Shoryuken options]] |
+| `polling_strategy` | `WeightedRoundRobin` | `polling_strategy` | - | - | How a group chooses which queue to fetch from; the global value applies to the `default` group only (see [Group and queue settings](#group-and-queue-settings)) | [[Polling strategies]] |
+| `thread_priority` | `-1` | `thread_priority` | - | `Shoryuken.thread_priority=` | Priority of the threads that run jobs: a hint - higher runs more often than lower; `-1` is below the main thread's `0`; the Ruby setter wins over YAML | [[Shoryuken options]] |
 | `aws` | `{}` | `aws` | - | `Shoryuken.options[:aws]` | Options passed to `Aws::SQS::Client.new` when `Shoryuken.sqs_client` is not set | [[Shoryuken options]] |
 | `require` | none | `require` | `-r` | - | A file to require, or a directory of worker files to require | [[Shoryuken options]] |
 | `logfile` | none (logs to STDOUT) | `logfile` | `-L` | - | Path of the log file | [[Logging]] |
@@ -42,7 +42,7 @@ This page lists every public Shoryuken setting with its default and where to set
 | `worker_registry` | a `Shoryuken::DefaultWorkerRegistry` instance | `Shoryuken.worker_registry=` | Finds the worker class that runs each message | [[Worker registry]] |
 | `exception_handlers` | `[Shoryuken::DefaultExceptionHandler]` | `Shoryuken.exception_handlers` | Handlers called with the exception, queue and message when processing fails, except errors handled by `retry_intervals` backoff or `non_retryable_exceptions` | [[Shoryuken options]] |
 | `sqs_client` | built from the `aws` options at first use | `Shoryuken.sqs_client=` | The SQS client | [[Configure the AWS Client]] |
-| `sqs_client_receive_message_opts` | `{}` | `Shoryuken.sqs_client_receive_message_opts=` | Extra options for `receive_message` calls; the setter sets them for the `default` group (see Group and queue settings) | [[Receive Message options]] |
+| `sqs_client_receive_message_opts` | `{}` | `Shoryuken.sqs_client_receive_message_opts=` | Extra options for `receive_message` calls; the setter sets them for the `default` group (see [Group and queue settings](#group-and-queue-settings)) | [[Receive Message options]] |
 | `logger` | STDOUT, `INFO` | `Shoryuken.logger=` | The logger | [[Logging]] |
 | `default_worker_options` | the worker defaults below | `Shoryuken.default_worker_options` | Defaults for `shoryuken_options`; a worker takes a copy when its class calls `shoryuken_options`, so set them before workers load | [[Worker options]] |
 | `server_middleware` | `Timing`, `NonRetryableException`, `ExponentialBackoffRetry`, `AutoDelete`, `AutoExtendVisibility`, plus `ActiveRecord` when `ActiveRecord::Base` is loaded | `Shoryuken.server_middleware` | Middleware chain around `perform` | [[Middleware]] |
