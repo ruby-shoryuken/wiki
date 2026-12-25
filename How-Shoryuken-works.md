@@ -42,7 +42,7 @@ SQS hides a message from other consumers for its visibility timeout: the queue's
 
 ### Keeping a long job hidden
 
-With `auto_visibility_timeout` on, a timer resets the visibility timeout to its full value 5 seconds before it ends, so a long job keeps its message hidden while it runs. SQS caps the total at 12 hours from the receive: after that the message becomes visible whatever the extensions. For a timeout of 5 seconds or less, the timer runs at half the timeout. It does not run for batch workers. ActiveJob jobs get it only when `Shoryuken.default_worker_options` turns it on before the job wrapper loads; a job class cannot turn it on itself (see [[auto_visibility_timeout|Worker options#auto_visibility_timeout]] and [[Best Practices]]).
+With `auto_visibility_timeout` on, a timer resets the visibility timeout to its full value 5 seconds before it ends, so a long job keeps its message hidden while it runs. SQS caps the total at 12 hours from the receive: after that the message becomes visible whatever the extensions. For a timeout of 5 seconds or less, the timer runs at half the timeout. It does not run for batch workers. ActiveJob jobs get it when `Shoryuken.default_worker_options` turns it on before the job wrapper loads; a job class cannot turn it on itself (see [[auto_visibility_timeout|Worker options#auto_visibility_timeout]] and [[Best Practices]]).
 
 ### When the worker raises
 
@@ -52,7 +52,7 @@ Some cases end inside the chain, so the exception handlers do not run:
 
 - an error matching `non_retryable_exceptions` deletes the message at once,
 - `retry_intervals` sets the message's visibility timeout to the next interval, so it comes back later; not for batch workers. When the backoff cannot be applied, the error goes on and the handlers run,
-- a custom middleware that rescues the error, or an ActiveJob error that `retry_on` or `discard_on` handles: the chain ends normally, so `auto_delete` deletes the message when it is on (always on for ActiveJob jobs).
+- a server middleware added with `chain.add` that rescues the error, or an ActiveJob error that `retry_on` or `discard_on` handles: the chain ends normally, so `auto_delete` deletes the message when it is on (always on for ActiveJob jobs).
 
 See [[retry_intervals|Worker options#retry_intervals]], [[non_retryable_exceptions|Worker options#non_retryable_exceptions]] and [[Retrying a message]].
 
