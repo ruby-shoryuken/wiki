@@ -14,7 +14,7 @@ queues:
   - queue1
 ```
 
-When using a configuration file, you must pass it via CLI `shoryuken -C config/shoryuken.yml`, otherwise Shoryuken will not use it. When both set the same option, the CLI value wins. Exception: without `-C`, if `Shoryuken.options[:aws]` is not set and `Shoryuken.sqs_client` is not set, the `aws` section is still read from `config/shoryuken.yml` (see [aws](#aws)).
+When using a configuration file, you must pass it via CLI `shoryuken -C config/shoryuken.yml`, otherwise Shoryuken will not use it. Exception: when Ruby code sets neither the `aws` options nor the SQS client, the `aws` section is still read from `config/shoryuken.yml` even without `-C` (see [aws](#aws)). When the configuration file and the CLI set the same option, the CLI value wins.
 
 Some options available in the configuration file are not available in the CLI (for example `groups` and `aws`).
 
