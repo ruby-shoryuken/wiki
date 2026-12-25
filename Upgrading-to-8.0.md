@@ -41,7 +41,7 @@ This guide covers the breaking changes and other changes introduced in Shoryuken
 - Ruby 3.4
 - Ruby 4.0
 
-**Action Required:** If you're using Ruby 3.2, you must upgrade Ruby or remain on Shoryuken 7.0.x.
+**Action Required:** If you are using Ruby 3.2, you must upgrade Ruby or remain on Shoryuken 7.0.x.
 
 ### Minimum Rails version: 8.0
 
@@ -52,7 +52,7 @@ This guide covers the breaking changes and other changes introduced in Shoryuken
 - Rails 8.0
 - Rails 8.1
 
-**Action Required:** If you're using Rails 7.2, you must upgrade Rails or remain on Shoryuken 7.0.x.
+**Action Required:** If you are using Rails 7.2, you must upgrade Rails or remain on Shoryuken 7.0.x.
 
 ## Breaking changes
 

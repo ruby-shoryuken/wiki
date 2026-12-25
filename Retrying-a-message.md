@@ -1,4 +1,4 @@
-Good news - you don't need to do anything to retry a message, SQS will handle that automatically for you. Basically do not call `sqs_msg.delete` if you want to retry a message. The message will become available again when it reaches the [visibility_timeout](http://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/AboutVT.html).
+Good news - you do not need to do anything to retry a message, SQS will handle that automatically for you. Basically do not call `sqs_msg.delete` if you want to retry a message. The message will become available again when it reaches the [visibility_timeout](http://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/AboutVT.html).
 
 ```ruby
 class MyWorker

@@ -57,7 +57,7 @@ moto_server sqs -p 4576 -H localhost
 
 ### Configure Shoryuken to use `moto`
 
-Set the `endpoint` of the SQS client to your local `moto` instance. We'll also have to disable MD5 checks from `send_message*` calls in the AWS SDK.
+Set the `endpoint` of the SQS client to your local `moto` instance. We will also have to disable MD5 checks from `send_message*` calls in the AWS SDK.
 
 #### Configure Client
 

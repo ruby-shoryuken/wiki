@@ -12,7 +12,7 @@ it also accepts a Hash as a parameter, which is automatically converted into JSO
 MyWorker.perform_async(field: 'test', other_field: 'other')
 ```
 
-it's also possible to override where the job is queued to with an options hash:
+It is also possible to override where the job is queued to with an options hash:
 
 ```ruby
 MyWorker.perform_async('Pablo')                     # will queue to the worker's queue

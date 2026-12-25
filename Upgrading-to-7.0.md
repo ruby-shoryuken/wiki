@@ -35,7 +35,7 @@ This guide covers the breaking changes and new features introduced in Shoryuken 
 - Ruby 3.4
 - Ruby 4.0
 
-**Action Required:** If you're using Ruby 3.1 or older, you must upgrade to Ruby 3.2+ or remain on Shoryuken 6.x.
+**Action Required:** If you are using Ruby 3.1 or older, you must upgrade to Ruby 3.2+ or remain on Shoryuken 6.x.
 
 **Note:** Shoryuken 7.0.x supports Ruby 3.2. Shoryuken 8.0 requires Ruby 3.3.0 or higher (see [[Minimum Ruby version|Upgrading to 8.0#minimum-ruby-version-330]]). On Ruby 3.2, upgrade Ruby or stay on Shoryuken 7.0.x.
 
@@ -49,7 +49,7 @@ This guide covers the breaking changes and new features introduced in Shoryuken 
 - Rails 8.0
 - Rails 8.1
 
-**Action Required:** If you're using Rails 7.1 or older, you must upgrade to Rails 7.2+ or remain on Shoryuken 6.x.
+**Action Required:** If you are using Rails 7.1 or older, you must upgrade to Rails 7.2+ or remain on Shoryuken 6.x.
 
 **Note:** Shoryuken 7.0.x supports Rails 7.2. Shoryuken 8.0 supports Rails 8.0 and 8.1 (see [[Minimum Rails version|Upgrading to 8.0#minimum-rails-version-80]]). On Rails 7.2, upgrade Rails or stay on Shoryuken 7.0.x.
 
@@ -63,7 +63,7 @@ This guide covers the breaking changes and new features introduced in Shoryuken 
 
 All Shoryuken errors now inherit from `Shoryuken::Errors::BaseError`:
 
-- `Shoryuken::Errors::QueueNotFoundError` - Raised when a queue doesn't exist or is inaccessible
+- `Shoryuken::Errors::QueueNotFoundError` - Raised when a queue does not exist or is inaccessible
 - `Shoryuken::Errors::InvalidConfigurationError` - Raised for configuration validation failures
 - `Shoryuken::Errors::InvalidWorkerRegistrationError` - Raised for worker registration conflicts
 - `Shoryuken::Errors::InvalidPollingStrategyError` - Raised for invalid polling strategy configuration
@@ -161,7 +161,7 @@ Shoryuken no longer extends core classes. Instead, it provides utility modules:
 - `Shoryuken::Helpers::HashUtils.deep_symbolize_keys` - Replaces `Hash#deep_symbolize_keys`
 - `Shoryuken::Helpers::StringUtils.constantize` - Replaces `String#constantize`
 
-**Action Required:** This should not affect most users, as these were internal APIs. If you were relying on Shoryuken adding these methods to core classes, you'll need to:
+**Action Required:** This should not affect most users, as these were internal APIs. If you were relying on Shoryuken adding these methods to core classes, you will need to:
 
 1. Use ActiveSupport directly if you need these methods globally
 2. Use Shoryuken's utility methods directly:
@@ -175,7 +175,7 @@ Shoryuken no longer extends core classes. Instead, it provides utility modules:
 
 **Breaking:** Internal concurrent data structures from `concurrent-ruby` have been replaced with pure Ruby implementations.
 
-This is mostly an internal change, but if you were directly accessing these internal structures, they've been replaced:
+This is mostly an internal change, but if you were directly accessing these internal structures, they have been replaced:
 
 - `Concurrent::AtomicFixnum` → `Shoryuken::Helpers::AtomicCounter`
 - `Concurrent::AtomicBoolean` → `Shoryuken::Helpers::AtomicBoolean`
@@ -336,7 +336,7 @@ For the full list of fixes, see the [CHANGELOG](https://github.com/ruby-shoryuke
 
 ### 1. Check Ruby and Rails Versions
 
-Ensure you're running:
+Ensure you are running:
 
 - Ruby 3.2.0 or higher
 - Rails 7.2 or higher (if using Rails)

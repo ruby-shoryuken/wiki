@@ -53,7 +53,7 @@ queues:
 
 The queue weight sets the priority: the queue with the highest weight comes first.
 
-While `queue1` has messages, Shoryuken won't try to fetch message from `queue2` or `queue3`.
+While `queue1` has messages, Shoryuken will not try to fetch message from `queue2` or `queue3`.
 
 `delay` is also supported for `StrictPriority`. With `delay` set to 0, Shoryuken does not pause empty queues: every iteration causes Shoryuken to try the queues in priority order, stopping once it finds a job.
 

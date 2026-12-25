@@ -43,8 +43,7 @@
     "material-meta-tags": false,
     "no-generic-admonition-title": true,
     "no-md-link-extension": true,
-    // Enabled after the pages are normalized.
-    "no-please": false,
-    "no-contractions": false
+    "no-please": true,
+    "no-contractions": true
   }
 }

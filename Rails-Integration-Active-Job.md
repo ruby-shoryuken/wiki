@@ -30,7 +30,7 @@ Shoryuken.configure_server do |config|
 end
 ```
 
-*Note:* In the above case, since we are replacing the Rails logger, it's desired that this initializer runs before other initializers (in case they themselves use the logger). Since, by Rails conventions, initializers are executed in alphabetical order, this can be achieved by prepending the initializer filename with `00_` (assuming no other initializers alphabetically precede this one).
+*Note:* In the above case, since we are replacing the Rails logger, it is desired that this initializer runs before other initializers (in case they themselves use the logger). Since, by Rails conventions, initializers are executed in alphabetical order, this can be achieved by prepending the initializer filename with `00_` (assuming no other initializers alphabetically precede this one).
 
 *Note:* Setting `Rails.logger` does not change `ActiveJob::Base.logger`, so without the `ActiveJob::Base.logger` line the Active Job log lines (for example `Performing ...`) still go to the Rails log file. `ActiveSupport::TaggedLogging` keeps `Rails.logger.tagged` working: Shoryuken's logger is a plain `Logger` without it.
 
@@ -38,7 +38,7 @@ end
 
 Yes, Shoryuken supports [Active Job](http://edgeguides.rubyonrails.org/active_job_basics.html)! This means that you can put your jobs in processor-agnostic `ActiveJob::Base` subclasses, and change processors whenever you want (or better yet, switch to Shoryuken from another processor easily!).
 
-It works as expected once your [queuing backend is set](http://edgeguides.rubyonrails.org/active_job_basics.html#setting-the-backend) to `:shoryuken`. Just put your job in `app/jobs`. Here's an example:
+It works as expected once your [queuing backend is set](http://edgeguides.rubyonrails.org/active_job_basics.html#setting-the-backend) to `:shoryuken`. Just put your job in `app/jobs`. Here is an example:
 
 ```ruby
 # app/jobs/process_photo_job.rb

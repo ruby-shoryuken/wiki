@@ -54,7 +54,7 @@ The worker chain is a copy of the global chain, taken when the worker class runs
 
 ## Rejecting messages with a middleware
 
-If you don't `yield` in a middleware, the later middleware and the worker do not run. A middleware added with `chain.add` runs inside `AutoDelete` (see [Built-in middleware](#built-in-middleware)), so when the worker has [[auto_delete|Worker options#auto_delete]] on, `AutoDelete` still deletes the message. Shoryuken runs Active Job jobs with `auto_delete` on. To keep the message, so that SQS delivers it again after the visibility timeout, add the middleware with `chain.prepend`.
+If you do not `yield` in a middleware, the later middleware and the worker do not run. A middleware added with `chain.add` runs inside `AutoDelete` (see [Built-in middleware](#built-in-middleware)), so when the worker has [[auto_delete|Worker options#auto_delete]] on, `AutoDelete` still deletes the message. Shoryuken runs Active Job jobs with `auto_delete` on. To keep the message, so that SQS delivers it again after the visibility timeout, add the middleware with `chain.prepend`.
 
 ```ruby
 class RejectInvalidMessagesMiddleware

@@ -48,7 +48,7 @@ A batch can hold messages of several Message Group IDs. If the worker raises an 
 
 ## Receiving messages
 
-There's no special configuration needed to receive FIFO messages, you only need to configure the queue in the [[same way you would if it was a standard queue|Shoryuken options#queues]].
+There is no special configuration needed to receive FIFO messages, you only need to configure the queue in the [[same way you would if it was a standard queue|Shoryuken options#queues]].
 
 ### Process one by one
 

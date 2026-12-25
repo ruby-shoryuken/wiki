@@ -53,7 +53,7 @@ YourJob.perform_later(resource.id)
 
 ## Configure shoryuken.yml
 
-Make sure it's located in `config/shoryuken.yml`. This will be used by the worker to consume and process the messages sent to the queue in SQS.
+Make sure it is located in `config/shoryuken.yml`. This will be used by the worker to consume and process the messages sent to the queue in SQS.
 
 ```yaml
 concurrency: 15  # keep the database pool (max_connections or pool) at least this large
@@ -66,7 +66,7 @@ A new Rails app sets the pool to `RAILS_MAX_THREADS`, or 5 when it is not set, s
 
 You can use [dotenv](https://github.com/bkeepers/dotenv) to setup your environment variables.
 
-The number `1` above after the queue name is the queue weight, please refer to [[Polling strategies]] for more information.
+The number `1` above after the queue name is the queue weight. See [[Polling strategies]] for more information.
 
 ## Configure AWS credentials
 
