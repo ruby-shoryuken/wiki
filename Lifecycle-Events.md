@@ -7,7 +7,7 @@ Shoryuken.configure_server do |config|
   end
 
   config.on(:quiet) do
-    # called for soft shutdown (kill -USR1 or kill -TSTP), before calling shutdown
+    # called when the process quiets: kill -TSTP, or kill -USR1 unless a TSTP fired it already
   end
 
   config.on(:dispatch) do |event|

@@ -59,7 +59,7 @@ Keep `TimeoutStopSec` more than 1 second above Shoryuken's `timeout` (see [Shutd
 
 ## Shutdown
 
-Set `timeout` below the time your platform waits before it kills the process, with more than 1 second to spare: when a worker killed after `timeout` still runs, Shoryuken waits up to 1 second for it. If you send `USR1` or `TSTP` before the platform kills the process, with [[Long Polling]] that graceful stop can also take up to the long poll wait (`wait_time_seconds`, or the queue's `ReceiveMessageWaitTimeSeconds` when Shoryuken sends none) before the `timeout` window starts. A `TERM` or `INT` sent during that graceful stop still kills busy workers after `timeout`, without waiting for the long poll. See [[Signals]].
+Set `timeout` below the time your platform waits before it kills the process, with more than 1 second to spare: when a worker killed after `timeout` still runs, Shoryuken waits up to 1 second for it. If you send `USR1` before the platform kills the process, with [[Long Polling]] that graceful stop can also take up to the long poll wait (`wait_time_seconds`, or the queue's `ReceiveMessageWaitTimeSeconds` when Shoryuken sends none) before the `timeout` window starts. A `TERM` or `INT` sent during that graceful stop still kills busy workers after `timeout`, without waiting for the long poll. See [[Signals]].
 
 | Platform | Window | Setting |
 | -------- | ------ | ------- |
