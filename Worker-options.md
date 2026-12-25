@@ -180,15 +180,11 @@ shoryuken_options retry_intervals: [300, 1200, 3600] # 5.minutes, 20.minutes and
 shoryuken_options retry_intervals: ->(attempts) { calculate_next_attempt_interval(attempts) }
 ```
 
-`attempts` is the message's `ApproximateReceiveCount`. With an array, the first failure uses the first interval, the second failure the second one, and so on. When the attempts outnumber the intervals, Shoryuken uses the last interval. A lambda that returns `nil` (or `false`) does not retry the message with a backoff: it becomes visible again after the visibility timeout it was received with. That is the queue's `VisibilityTimeout`, or the `visibility_timeout` in [[Receive Message options]] when one is set for the queue or its group. A lambda that raises is handled the same way: Shoryuken logs `retry_intervals raised for <message id>: <error class>: <message>` and raises the worker's error again.
+`attempts` is the message's `ApproximateReceiveCount`. With an array, the first failure uses the first interval, the second failure the second one, and so on. When the attempts outnumber the intervals, Shoryuken uses the last interval. The array length is not a retry limit: unless the error matches [`non_retryable_exceptions`](#non_retryable_exceptions), a message that keeps failing is retried at the last interval until the queue's redrive policy moves it to the dead-letter queue or its retention period ends. See [[Retrying a message]] for how to limit retries. A lambda that returns `nil` (or `false`) does not retry the message with a backoff: it becomes visible again after the visibility timeout it was received with. That is the queue's `VisibilityTimeout`, or the `visibility_timeout` in [[Receive Message options]] when one is set for the queue or its group. A lambda that raises is handled the same way: Shoryuken logs `retry_intervals raised for <message id>: <error class>: <message>` and raises the worker's error again.
 
 A failure that is retried with backoff is logged and does not reach [[exception_handlers|Shoryuken options#exception_handlers]].
 
-Keep in mind that Amazon SQS does not officially support exponential backoff, it's something implemented in Shoryuken using the [visibility Timeout](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/AboutVT.html), which can be extended to up to 12 hours. If your interval exceeds the 12 hour maximum, Shoryuken will automatically cap it to the maximum allowed.
-
-> <https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_ChangeMessageVisibility.html>
->
-> You can continue to call ChangeMessageVisibility to extend the visibility timeout to a maximum of 12 hours. If you try to extend beyond 12 hours, the request will be rejected.
+Keep in mind that Amazon SQS does not officially support exponential backoff, it's something implemented in Shoryuken using the [visibility Timeout](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/AboutVT.html), which can be extended to up to 12 hours. If your interval exceeds the [12 hour maximum](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_ChangeMessageVisibility.html), Shoryuken will automatically cap it to the maximum allowed.
 
 ### non_retryable_exceptions
 
