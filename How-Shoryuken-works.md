@@ -1,6 +1,8 @@
-Shoryuken processes messages from Amazon SQS with one manager per processing group and a shared pool of worker threads. This page follows a message: how Shoryuken fetches it, how it runs your worker, and what decides whether SQS delivers it again.
+Shoryuken processes messages from Amazon SQS with one manager per processing group and a shared pool of worker threads.
 
 ## The running process
+
+`shoryuken start` runs one launcher. Each processing group gets a manager of its own (see [[Processing Groups]]), with a fetcher and a polling strategy, and fetches only from the queues of that group. All managers post their work to the shared pool of worker threads. A processor is one of those threads while it runs one message, or one batch, for you: it finds your worker and calls its `perform`.
 
 ```text
 shoryuken start
@@ -8,12 +10,10 @@ shoryuken start
     ├── Manager: group "default" ── strategy picks a queue, fetcher receives
     ├── Manager: group "bulk" ───── strategy picks a queue, fetcher receives
     └── Shared thread pool
-        └── one processor per message: worker → body → middleware chain → perform
+        └── one processor per message or batch: worker → body → middleware chain → perform
 ```
 
-`shoryuken start` runs one launcher. The launcher creates one manager per processing group (see [[Processing Groups]]). Each manager owns a fetcher and a polling strategy, and fetches only from the queues of its group. All managers post their work to one shared thread pool: the threads that run your workers.
-
-`concurrency` (default 25) is a per-group limit that the manager counts, not a pool size: it caps how many processors a group runs at once, each with one message or one batch. See [[concurrency|Shoryuken options#concurrency]].
+`concurrency` (default 25) caps how many processors a group runs at once, each with one message or one batch. See [[concurrency|Shoryuken options#concurrency]].
 
 ## Fetching
 
@@ -42,7 +42,7 @@ SQS hides a message from other consumers for its visibility timeout: the queue's
 
 ### Keeping a long job hidden
 
-With `auto_visibility_timeout` on, a timer resets the visibility timeout to its full value 5 seconds before it ends, so a long job keeps its message hidden while it runs. SQS caps the total at 12 hours from the receive: after that the message becomes visible whatever the extensions. For a timeout of 5 seconds or less, the timer runs at half the timeout. It does not run for batch workers. ActiveJob jobs get it when `Shoryuken.default_worker_options` turns it on before the job wrapper loads; a job class cannot turn it on itself (see [[auto_visibility_timeout|Worker options#auto_visibility_timeout]] and [[Best Practices]]).
+With `auto_visibility_timeout` on, a timer resets the visibility timeout to its full value 5 seconds before it ends, so a long job keeps its message hidden while it runs. SQS caps the total at 12 hours from the receive: after that the message becomes visible whatever the extensions. It does not run for batch workers. For ActiveJob jobs the option belongs to `Shoryuken::ActiveJob::JobWrapper`, not to the job class: `Shoryuken.default_worker_options` reaches the wrapper only when you set it before the wrapper loads (see [[auto_visibility_timeout|Worker options#auto_visibility_timeout]], [[Best Practices]] and [[Worker registry]]).
 
 ### When the worker raises
 
@@ -51,7 +51,7 @@ When `perform` raises and the error leaves the middleware chain, Shoryuken does 
 Some cases end inside the chain, so the exception handlers do not run:
 
 - an error matching `non_retryable_exceptions` deletes the message at once,
-- `retry_intervals` sets the message's visibility timeout to the next interval, so it comes back later; not for batch workers. When the backoff cannot be applied, the error goes on and the handlers run,
+- `retry_intervals` sets the message's visibility timeout to the next interval, so it comes back later; not for batch workers. When the backoff cannot be applied (the cases are listed under [[exception_handlers|Shoryuken options#exception_handlers]]), the error goes on and the handlers run,
 - a server middleware added with `chain.add` that rescues the error, or an ActiveJob error that `retry_on` or `discard_on` handles: the chain ends normally, so `auto_delete` deletes the message when it is on (always on for ActiveJob jobs).
 
 See [[retry_intervals|Worker options#retry_intervals]], [[non_retryable_exceptions|Worker options#non_retryable_exceptions]] and [[Retrying a message]].
@@ -70,11 +70,11 @@ Shoryuken reacts to process signals (see [[Signals]]):
 
 - `USR1`: graceful stop. Fetching stops, a receive in progress is awaited, and the process waits up to `timeout` (default 8 seconds) for busy workers, then exits.
 - `TERM` or `INT`: hard shutdown. The same, without waiting for a receive in progress: that receive counts against `timeout` like a busy worker.
-- `TSTP`: quiet. Fetching stops and the process stays up: busy workers run on without a limit, until `TERM`, `INT` or `USR1` does the full stop.
+- `TSTP`: quiet. Fetching stops and the process stays up: busy workers run on without a limit, until `TERM`, `INT` or `USR1` stops the process.
 
 In-flight messages:
 
-- A message that Shoryuken has received but not started is made visible again at once when it stops, so another consumer can take it. For the messages of a receive that is still running when the signal arrives: `USR1` waits for that receive and still processes them, unless a `TSTP` quiet came first; `TSTP` makes them visible again at once, and so does `TERM` or `INT` once the pool is shut down.
+- A message that Shoryuken has received but not started is made visible again at once when it stops, so another consumer can take it. For the messages of a receive that is still running when the signal arrives: `USR1` waits for that receive and still processes them, unless `TSTP` came first; `TSTP`, `TERM` and `INT` do not wait, and those messages are made visible again at once unless a worker has already taken one.
 - A worker still busy when `timeout` ends is killed, and its message is made visible again at once. A killed worker that keeps running, for example inside a blocking call, holds its message hidden until the visibility timeout ends.
 
-Set `timeout` below the time your platform waits before it kills the process. See [[Deployment|Deployment#shutdown]].
+See [[Shutdown|Deployment#shutdown]] for `timeout` and the platform shutdown windows.
