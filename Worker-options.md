@@ -39,7 +39,7 @@ When a worker class calls `shoryuken_options`, it takes a copy of the options at
 
 So set the defaults before the worker classes load, for example in a Rails initializer (with `-R`) or in a `-r` file before it requires the workers.
 
-For ActiveJob jobs the options belong to `Shoryuken::ActiveJob::JobWrapper`, not to the job class: the wrapper calls `shoryuken_options` when it loads. So a default that must reach ActiveJob jobs goes in `config/application.rb`: with `-R`, Shoryuken loads the wrapper after that file and before the initializers and the `-r` files, so a default set in either of them is too late. The wrapper sets `body_parser` `:json` and `auto_delete` `true` itself, and its own options win over the defaults: a default for these two keys never reaches ActiveJob jobs.
+For ActiveJob jobs the options belong to `Shoryuken::ActiveJob::JobWrapper`, not to the job class: the wrapper calls `shoryuken_options` when it loads. So, with `-R`, a default that must reach ActiveJob jobs goes in `config/application.rb`: Shoryuken loads the wrapper after that file and before the initializers and the `-r` files, so a default set in either of them is too late. The wrapper sets `body_parser` `:json` and `auto_delete` `true` itself, and its own options win over the defaults: a default for these two keys never reaches ActiveJob jobs.
 
 A non-String key in `default_worker_options` has no effect: workers read these options with String keys. `shoryuken check` and `shoryuken start` reject such a key (see [[Check the configuration|Shoryuken options#check-the-configuration]] in [[Shoryuken options]]); keys written after the CLI has booted, or in a process that runs neither `check` nor `start`, are not checked. An unknown String key is not reported: [Option validation](#option-validation) checks only the keys passed to `shoryuken_options` and the merged `body_parser` value.
 
@@ -170,7 +170,7 @@ That timeout is the `visibility_timeout` set for the queue or its group in [[sqs
 For ActiveJob jobs, if you start Shoryuken with `-R` (it loads the Rails app), enable it in `config/application.rb` (see [Default worker options](#default-worker-options)):
 
 ```ruby
-# config/application.rb
+# config/application.rb, in the Application class body
 Shoryuken.default_worker_options.merge!('auto_visibility_timeout' => true)
 ```
 
