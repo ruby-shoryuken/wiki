@@ -20,3 +20,5 @@ When the job is enqueued again to resume, the adapter sends it like any other jo
     self.resume_options = { wait: 0 }
   end
   ```
+
+- A job that runs again from its message does so because SQS delivers that message again. With a redrive policy, SQS moves the message to a dead-letter queue after `maxReceiveCount` receives instead, and the job does not run again (see [[Retrying a message]]).
