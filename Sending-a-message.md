@@ -21,7 +21,7 @@ MyWorker.perform_async('Pablo', queue: 'important') # will queue to the 'importa
 
 A worker with several queues needs `queue:` (see [[queue|Worker options#queue]] in [[Worker options]]).
 
-## Or using the queue object directly , which wraps [Aws::SQS::Client](https://docs.aws.amazon.com/sdk-for-ruby/v3/api/Aws/SQS/Client.html)
+## Or using the queue object directly, which wraps [Aws::SQS::Client](https://docs.aws.amazon.com/sdk-for-ruby/v3/api/Aws/SQS/Client.html)
 
 ```ruby
 # To send a single message
