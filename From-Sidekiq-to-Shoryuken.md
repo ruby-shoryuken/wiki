@@ -102,6 +102,8 @@ bundle exec sidekiq -r ./my_worker.rb -q my_queue
 bundle exec shoryuken -r ./my_worker.rb -q my_queue
 ```
 
+A repeated `-q` adds to the queue list, as in Sidekiq: `-q a -q b` processes both queues. Shoryuken also takes several queues after one `-q`: `-q a b` processes both.
+
 ## ActiveJob
 
 If your jobs are ActiveJob jobs, change only the queue adapter. The job classes stay the same:

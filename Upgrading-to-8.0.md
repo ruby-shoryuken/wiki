@@ -8,6 +8,7 @@ This guide covers the breaking changes and other changes introduced in Shoryuken
     - [Minimum Ruby version: 3.3.0](#minimum-ruby-version-330)
     - [Minimum Rails version: 8.0](#minimum-rails-version-80)
 - [Breaking changes](#breaking-changes)
+    - [A repeated -q appends to the queue list](#a-repeated--q-appends-to-the-queue-list)
     - [TSTP quiets instead of a graceful stop](#tstp-quiets-instead-of-a-graceful-stop)
     - [Default worker options require String keys](#default-worker-options-require-string-keys)
     - [CLI rebuilt on OptionParser](#cli-rebuilt-on-optionparser)
@@ -57,6 +58,12 @@ This guide covers the breaking changes and other changes introduced in Shoryuken
 
 ## Breaking changes
 
+### A repeated -q appends to the queue list
+
+**Breaking:** A repeated `-q`/`--queues` now appends to the queue list instead of replacing it ([#1288](https://github.com/ruby-shoryuken/shoryuken/pull/1288)). `shoryuken start -q a -q b` processes the queues of every `-q`, `-q a b -q c` processes all three queues, and `-q a,3 -q b,1` keeps the weight of every `-q`. A queue named in more than one `-q` gets the sum of its weights: `-q a,3 -q a,1` gives `a` weight 4. On 7.0.0 to 7.0.4 only the queues of the last `-q` counted: the earlier ones were dropped and their messages stayed in SQS, and `-q a,3 -q a,1` gave `a` weight 1. `shoryuken start` exits with status 1 when a queue of an earlier `-q` does not exist; on 7.0.0 to 7.0.4 it booted and processed only the queues of the last `-q`. In daemon mode with `-r` or `require` the queues load after the fork, so a command with a missing queue exits with status 0 and the daemon stops with the error in its log file (see [Daemon mode checks](#daemon-mode-checks)).
+
+**Action Required:** In a command that repeats `-q`, remove the queues it must not process and make sure the queues that stay exist. Give each queue a single entry: a queue named in two `-q`s gets the summed weight. A command that uses `-q` once is unchanged.
+
 ### TSTP quiets instead of a graceful stop
 
 **Breaking:** `TSTP` now quiets `shoryuken start` instead of doing a graceful stop ([#1285](https://github.com/ruby-shoryuken/shoryuken/pull/1285)). It stops fetching from SQS and keeps the process and its busy workers running until `TERM`, `INT` or `USR1` stops it. On 7.0.0 to 7.0.4 `TSTP` ran the full graceful stop but did not exit. Now:
@@ -79,7 +86,7 @@ This guide covers the breaking changes and other changes introduced in Shoryuken
 
 ### CLI rebuilt on OptionParser
 
-**Breaking:** The `shoryuken` CLI is built on the stdlib `OptionParser`; the `thor` dependency is gone ([#1166](https://github.com/ruby-shoryuken/shoryuken/pull/1166)). Commands and their prefixes, option names, short aliases and clusters, defaults and value parsing stay the same, except for these differences:
+**Breaking:** The `shoryuken` CLI is built on the stdlib `OptionParser`; the `thor` dependency is gone ([#1166](https://github.com/ruby-shoryuken/shoryuken/pull/1166)). Commands and their prefixes, option names, short aliases and clusters, defaults and value parsing stay the same, except for these differences and for a repeated `-q`/`--queues` (see [A repeated -q appends to the queue list](#a-repeated--q-appends-to-the-queue-list)):
 
 - Help (`help`, `-h`, `--help`) lists the options with `--[no-]flag` and without Thor's brackets.
 - `-h` and `--help` after a command print its help: on 7.0.0 to 7.0.4 `shoryuken start -h` failed with `ERROR: "shoryuken start" was called with arguments ["-h"]` and exit status 0.
