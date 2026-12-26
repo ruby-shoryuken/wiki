@@ -39,6 +39,8 @@ When a worker class calls `shoryuken_options`, it takes a copy of the options at
 
 So set the defaults before the worker classes load, for example in a Rails initializer (with `-R`) or in a `-r` file before it requires the workers.
 
+For ActiveJob jobs the options belong to `Shoryuken::ActiveJob::JobWrapper`, not to the job class: the wrapper calls `shoryuken_options` when it loads. With `-R`, Shoryuken requires `config/application.rb`, then the ActiveJob adapter that loads the wrapper, then `config/environment.rb`, which runs the initializers; `-r` files load after that. So a default that must reach ActiveJob jobs goes in `config/application.rb`: one set in an initializer or a `-r` file is too late.
+
 A non-String key in `default_worker_options` has no effect: workers read these options with String keys. `shoryuken check` and `shoryuken start` reject such a key (see [[Check the configuration|Shoryuken options#check-the-configuration]] in [[Shoryuken options]]); keys written after the CLI has booted, or in a process that runs neither `check` nor `start`, are not checked. An unknown String key is not reported: [Option validation](#option-validation) checks only the keys passed to `shoryuken_options` and the merged `body_parser` value.
 
 ## Options
@@ -164,6 +166,8 @@ That timeout is the `visibility_timeout` set for the queue or its group in [[sqs
 > <http://www.pablocantero.com/blog/2014/11/29/sqs-to-the-rescue/>
 
 *Note:* This feature is not supported when using [[batch=true|Worker options#batch]].
+
+To enable it for ActiveJob jobs, set `Shoryuken.default_worker_options` in `config/application.rb` (see [Default worker options](#default-worker-options)).
 
 ### retry_intervals
 
