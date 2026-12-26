@@ -1,34 +1,4 @@
-# Upgrading to Shoryuken 8.0
-
 This guide covers the breaking changes and other changes introduced in Shoryuken 8.0.
-
-## Table of Contents
-
-- [Ruby and Rails version requirements](#ruby-and-rails-version-requirements)
-    - [Minimum Ruby version: 3.3.0](#minimum-ruby-version-330)
-    - [Minimum Rails version: 8.0](#minimum-rails-version-80)
-- [Breaking changes](#breaking-changes)
-    - [TSTP quiets instead of a graceful stop](#tstp-quiets-instead-of-a-graceful-stop)
-    - [Default worker options require String keys](#default-worker-options-require-string-keys)
-    - [CLI rebuilt on OptionParser](#cli-rebuilt-on-optionparser)
-    - [shoryuken_class runs only registered workers](#shoryuken_class-runs-only-registered-workers)
-    - [The [FAIL] lines go to stderr](#the-fail-lines-go-to-stderr)
-    - [aws config section reaches more processes](#aws-config-section-reaches-more-processes)
-    - [perform signature check](#perform-signature-check)
-    - [ActiveJob delays round up](#activejob-delays-round-up)
-    - [Raw perform_in and perform_at delays](#raw-perform_in-and-perform_at-delays)
-    - [sqs options must follow the command](#sqs-options-must-follow-the-command)
-    - [Fatal dispatch error exits 1](#fatal-dispatch-error-exits-1)
-    - [Unsupported body_parser raises](#unsupported-body_parser-raises)
-    - [Unknown command, option or argument exits 1](#unknown-command-option-or-argument-exits-1)
-    - [ActiveJob delays over 15 minutes raise InvalidDelayError](#activejob-delays-over-15-minutes-raise-invaliddelayerror)
-    - [Unknown worker option keys raise](#unknown-worker-option-keys-raise)
-- [Other changes](#other-changes)
-    - [QueueNotFoundError for QueueDoesNotExist](#queuenotfounderror-for-queuedoesnotexist)
-    - [Global option validation](#global-option-validation)
-    - [launcher_executor accepts any executor](#launcher_executor-accepts-any-executor)
-    - [Daemon mode checks](#daemon-mode-checks)
-    - [Logger setters and the logfile option](#logger-setters-and-the-logfile-option)
 
 ## Ruby and Rails version requirements
 
@@ -64,7 +34,7 @@ This guide covers the breaking changes and other changes introduced in Shoryuken
 - `TSTP` fires only the `quiet` event. The `on_stop` block and the `shutdown` and `stopped` events, which ran on `TSTP`, run on the signal that follows; `quiet` does not fire again.
 - A `TERM`, `INT` or `USR1` handled before the quiet has begun, for example one sent together with `TSTP`, stops the process as it does without a `TSTP`; `TERM` and `INT` then fire no `quiet` event.
 - Busy workers run on without a limit. The stop killed them after `timeout` on 7.0.3 and 7.0.4, and waited for them without a limit on 7.0.0 to 7.0.2.
-- Messages returned by a receive in progress when `TSTP` arrives are made visible again at once; they were processed.
+- Messages returned by a receive in progress when `TSTP` arrives are made visible again at once; they were processed. When Shoryuken fails to make a message visible again, the message stays in flight until its visibility timeout.
 - `Shoryuken.healthy?` stays `true` after `TSTP`; it was `false`.
 - The ActiveJob adapters' `stopping?` stays `false` after `TSTP`, so a continuable job runs on; it stopped at its next checkpoint.
 - `Launcher#quiet` (new) does the same in a process that runs its own launcher.
@@ -88,7 +58,7 @@ This guide covers the breaking changes and other changes introduced in Shoryuken
 - An argument after `--` is never an option value: Thor gave it to an option left without one, so `start -q a -- b` processed the queues `a` and `b` and `start -L -- x` logged to `x`.
 - An argument after `--` that starts with `-` is now an argument: on 7.0.0 to 7.0.4 Thor split a name of `-` plus only letters into switches when one of its letters was a short option of the command, and read a name that is itself an option as that option, so `shoryuken sqs purge -- -queue` printed `ERROR: "shoryuken sqs purge" was called with arguments ["-q", "-u", "-u"]` and exited with status 0 without purging anything, because the `e` of `-queue` is the `-e` endpoint option.
 
-Exit statuses change for an unknown command, an unknown option, an extra argument, a missing argument or option value, a non-numeric option value and an ambiguous command prefix, and for `sqs` options before the command; the message for an unknown option changes too. See [Unknown command, option or argument exits 1](#unknown-command-option-or-argument-exits-1) and [sqs options must follow the command](#sqs-options-must-follow-the-command).
+Exit statuses change for command-line errors and for `sqs` options before the command; the message for an unknown option changes too. See [Unknown command, option or argument exits 1](#unknown-command-option-or-argument-exits-1) and [sqs options must follow the command](#sqs-options-must-follow-the-command).
 
 **Action Required:** Replace uses of the removed `tree` command. Check scripts that parse the help output, pass a leading `-D`, rely on an option taking the value that follows `--`, or pass `sqs` a queue name that starts with `-` after `--`.
 
@@ -124,7 +94,7 @@ Exit statuses change for an unknown command, an unknown option, an extra argumen
 
 ### Raw perform_in and perform_at delays
 
-**Breaking:** A raw worker `perform_at`/`perform_in` sends a time in the past or a negative interval with a delay of 0, and raises `Shoryuken::Errors::FifoDelayNotSupportedError` for a delay on a FIFO queue, as the ActiveJob adapter does ([#1163](https://github.com/ruby-shoryuken/shoryuken/pull/1163)). On 7.0.0 to 7.0.4 both cases raised `Aws::SQS::Errors::InvalidParameterValue` from SQS. The FIFO check runs before the send. An interval of 0 on a FIFO queue is still sent.
+**Breaking:** A raw worker `perform_at`/`perform_in` sends a time in the past or a negative interval with a delay of 0, and raises `Shoryuken::Errors::FifoDelayNotSupportedError` for a delay on a FIFO queue, as the ActiveJob adapter does ([#1163](https://github.com/ruby-shoryuken/shoryuken/pull/1163)). On 7.0.0 to 7.0.4 both cases raised `Aws::SQS::Errors::InvalidParameterValue` from SQS, except that a time in the past or a negative interval under 1 second sent a delay of 0. The FIFO check runs before the send. An interval of 0 on a FIFO queue is still sent.
 
 **Action Required:** Code that rescues `Aws::SQS::Errors::InvalidParameterValue` for the FIFO case must rescue `Shoryuken::Errors::FifoDelayNotSupportedError` (or `Shoryuken::Errors::BaseError`) instead. See [[Sending a message]].
 
@@ -148,9 +118,9 @@ Exit statuses change for an unknown command, an unknown option, an extra argumen
 
 ### Unknown command, option or argument exits 1
 
-**Breaking:** `shoryuken` exits with status 1 on an unknown command, an unknown option, an extra argument, a missing argument or option value, a non-numeric option value and an ambiguous command prefix ([#1102](https://github.com/ruby-shoryuken/shoryuken/pull/1102)). On 7.0.0 to 7.0.4 Thor printed the error and exited with status 0, for `start`, `version` and the `sqs` subcommands, so scripts and process managers took a command that did nothing for a success. An unknown option now fails with `Unknown switches`: `start --bogus` printed `ERROR: "shoryuken start" was called with arguments ["--bogus"]` on 7.0.0 to 7.0.4, and `sqs ls --bogus` took the option as the queue name prefix.
+**Breaking:** `shoryuken` exits with status 1 on an unknown command, an unknown option, an extra argument, a missing argument, a missing option value, a non-numeric option value and an ambiguous command prefix ([#1102](https://github.com/ruby-shoryuken/shoryuken/pull/1102)). A missing option value does so only for a numeric option, `-q`/`--queues` and `-a`/`--attributes`. On 7.0.0 to 7.0.4 Thor printed the error and exited with status 0, for `start`, `version` and the `sqs` subcommands, so scripts and process managers took a command that did nothing for a success. An unknown option now fails with `Unknown switches`: `start --bogus` printed `ERROR: "shoryuken start" was called with arguments ["--bogus"]` on 7.0.0 to 7.0.4, and `sqs ls --bogus` took the option as the queue name prefix.
 
-**Action Required:** Fix commands and scripts that relied on the exit status 0 for a bad command, option, argument or value.
+**Action Required:** Fix commands and scripts that relied on the exit status 0 for the errors above.
 
 ### ActiveJob delays over 15 minutes raise InvalidDelayError
 
