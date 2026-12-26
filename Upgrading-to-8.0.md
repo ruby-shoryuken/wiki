@@ -1,34 +1,4 @@
-# Upgrading to Shoryuken 8.0
-
 This guide covers the breaking changes and other changes introduced in Shoryuken 8.0.
-
-## Table of Contents
-
-- [Ruby and Rails version requirements](#ruby-and-rails-version-requirements)
-    - [Minimum Ruby version: 3.3.0](#minimum-ruby-version-330)
-    - [Minimum Rails version: 8.0](#minimum-rails-version-80)
-- [Breaking changes](#breaking-changes)
-    - [TSTP quiets instead of a graceful stop](#tstp-quiets-instead-of-a-graceful-stop)
-    - [Default worker options require String keys](#default-worker-options-require-string-keys)
-    - [CLI rebuilt on OptionParser](#cli-rebuilt-on-optionparser)
-    - [shoryuken_class runs only registered workers](#shoryuken_class-runs-only-registered-workers)
-    - [The [FAIL] lines go to stderr](#the-fail-lines-go-to-stderr)
-    - [aws config section reaches more processes](#aws-config-section-reaches-more-processes)
-    - [perform signature check](#perform-signature-check)
-    - [ActiveJob delays round up](#activejob-delays-round-up)
-    - [Raw perform_in and perform_at delays](#raw-perform_in-and-perform_at-delays)
-    - [sqs options must follow the command](#sqs-options-must-follow-the-command)
-    - [Fatal dispatch error exits 1](#fatal-dispatch-error-exits-1)
-    - [Unsupported body_parser raises](#unsupported-body_parser-raises)
-    - [Unknown command, option or argument exits 1](#unknown-command-option-or-argument-exits-1)
-    - [ActiveJob delays over 15 minutes raise InvalidDelayError](#activejob-delays-over-15-minutes-raise-invaliddelayerror)
-    - [Unknown worker option keys raise](#unknown-worker-option-keys-raise)
-- [Other changes](#other-changes)
-    - [QueueNotFoundError for QueueDoesNotExist](#queuenotfounderror-for-queuedoesnotexist)
-    - [Global option validation](#global-option-validation)
-    - [launcher_executor accepts any executor](#launcher_executor-accepts-any-executor)
-    - [Daemon mode checks](#daemon-mode-checks)
-    - [Logger setters and the logfile option](#logger-setters-and-the-logfile-option)
 
 ## Ruby and Rails version requirements
 
@@ -64,7 +34,7 @@ This guide covers the breaking changes and other changes introduced in Shoryuken
 - `TSTP` fires only the `quiet` event. The `on_stop` block and the `shutdown` and `stopped` events, which ran on `TSTP`, run on the signal that follows; `quiet` does not fire again.
 - A `TERM`, `INT` or `USR1` handled before the quiet has begun, for example one sent together with `TSTP`, stops the process as it does without a `TSTP`; `TERM` and `INT` then fire no `quiet` event.
 - Busy workers run on without a limit. The stop killed them after `timeout` on 7.0.3 and 7.0.4, and waited for them without a limit on 7.0.0 to 7.0.2.
-- Messages returned by a receive in progress when `TSTP` arrives are made visible again at once; they were processed.
+- Messages returned by a receive in progress when `TSTP` arrives are made visible again at once; they were processed. When Shoryuken fails to make a message visible again, the message stays in flight until its visibility timeout.
 - `Shoryuken.healthy?` stays `true` after `TSTP`; it was `false`.
 - The ActiveJob adapters' `stopping?` stays `false` after `TSTP`, so a continuable job runs on; it stopped at its next checkpoint.
 - `Launcher#quiet` (new) does the same in a process that runs its own launcher.
