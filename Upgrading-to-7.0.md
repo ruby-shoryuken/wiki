@@ -1,26 +1,4 @@
-# Upgrading to Shoryuken 7.0
-
 This guide covers the breaking changes and new features introduced in Shoryuken 7.0.
-
-## Table of Contents
-
-- [Ruby and Rails Version Requirements](#ruby-and-rails-version-requirements)
-- [Breaking Changes](#breaking-changes)
-    - [New Error Class Hierarchy](#new-error-class-hierarchy)
-    - [Shoryuken::Shutdown Removed](#shoryukenshutdown-removed)
-    - [FIFO Queue Delay Validation](#fifo-queue-delay-validation)
-    - [Core Class Extensions Removed](#core-class-extensions-removed)
-    - [Concurrent-Ruby Replaced](#concurrent-ruby-replaced)
-    - [ActiveJob Wrapper Class Renamed](#activejob-wrapper-class-renamed)
-    - [ActiveJob Require Paths Changed](#activejob-require-paths-changed)
-    - [AWS Config Section Now Applied](#aws-config-section-now-applied)
-- [New Features](#new-features)
-    - [Bulk ActiveJob Enqueuing](#bulk-activejob-enqueuing)
-    - [ActiveJob Continuations Support](#activejob-continuations-support)
-    - [CurrentAttributes Persistence](#currentattributes-persistence)
-    - [Logging Context in Fiber Storage](#logging-context-in-fiber-storage)
-- [Changes in 7.0.x Patch Releases](#changes-in-70x-patch-releases)
-- [Upgrade Steps](#upgrade-steps)
 
 ## Ruby and Rails Version Requirements
 
@@ -118,12 +96,13 @@ This class was unused since the Celluloid removal in 2016. It was originally use
 
 **Breaking:** Using `delay` with FIFO queues now raises an error. In 7.0.0 it is an `ArgumentError`. Since 7.0.1 it is `Shoryuken::Errors::FifoDelayNotSupportedError` ([#957](https://github.com/ruby-shoryuken/shoryuken/pull/957)). This check is in the ActiveJob adapter; `perform_in` and `perform_at` have it since 8.0 (see [[Raw perform_in and perform_at delays|Upgrading to 8.0#raw-perform_in-and-perform_at-delays]]).
 
-FIFO queues do not support per-message `DelaySeconds`. Previously, this would cause confusing AWS errors, especially with ActiveJob's `retry_on` (Rails 6.1+ defaults to `wait: 3.seconds`).
+FIFO queues do not support per-message `DelaySeconds`. Previously, this would cause confusing AWS errors, especially with ActiveJob's `retry_on` (default `wait: 3.seconds`).
 
 **Before (Shoryuken 6.x):**
 
 ```ruby
-# Would silently fail or produce confusing AWS errors
+# The :shoryuken adapter raises Aws::SQS::Errors::InvalidParameterValue:
+# SQS rejects DelaySeconds on a FIFO queue
 MyJob.set(wait: 3.seconds).perform_later
 ```
 
@@ -309,7 +288,7 @@ MyJob.perform_later(args)
 
 ### Other Enhancements
 
-- **Zeitwerk Autoloading:** Replaces manual require statements with Zeitwerk-based autoloading, reducing startup overhead
+- **Zeitwerk Autoloading:** Replaces manual require statements with Zeitwerk-based autoloading
 - **SendMessageBatch Limit:** Increased to 1MB to align with AWS limits ([#864](https://github.com/ruby-shoryuken/shoryuken/pull/864))
 - **Server-Side Logging:** Configurable server-side logging ([#844](https://github.com/ruby-shoryuken/shoryuken/pull/844))
 - **Thread Priority:** Uses `-1` as thread priority ([#825](https://github.com/ruby-shoryuken/shoryuken/pull/825))

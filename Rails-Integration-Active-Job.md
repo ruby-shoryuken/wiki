@@ -34,11 +34,11 @@ end
 
 *Note:* Setting `Rails.logger` does not change `ActiveJob::Base.logger`, so without the `ActiveJob::Base.logger` line the Active Job log lines (for example `Performing ...`) still go to the Rails log file. `ActiveSupport::TaggedLogging` keeps `Rails.logger.tagged` working: Shoryuken's logger is a plain `Logger` without it.
 
-### Active Job Support
+## Active Job Support
 
 Yes, Shoryuken supports [Active Job](http://edgeguides.rubyonrails.org/active_job_basics.html)! This means that you can put your jobs in processor-agnostic `ActiveJob::Base` subclasses, and change processors whenever you want (or better yet, switch to Shoryuken from another processor easily!).
 
-It works as expected once your [queuing backend is set](http://edgeguides.rubyonrails.org/active_job_basics.html#setting-the-backend) to `:shoryuken`. Just put your job in `app/jobs`. Here is an example:
+It works as expected once your [queuing backend is set](http://edgeguides.rubyonrails.org/active_job_basics.html#alternate-queuing-backends) to `:shoryuken`. Just put your job in `app/jobs`. Here is an example:
 
 ```ruby
 # app/jobs/process_photo_job.rb
@@ -66,9 +66,9 @@ end
 
 *Note:* Neither Shoryuken adapter sets `provider_job_id`, so it stays `nil`. The `message_id` that SQS returns is not stored on the job.
 
-#### Active Job Queue Name Support
+### Active Job Queue Name Support
 
-*Note:* Active Job allows you to [prefix the queue names](http://edgeguides.rubyonrails.org/active_job_basics.html#queues) of all jobs. Shoryuken supports this behavior natively. By default, though, queue names defined in the config file (or passed to the CLI), are not prefixed similarly. To have Shoryuken honor Active Job prefixes, you must enable that option explicitly. A good place to do that in Rails is in an initializer:
+*Note:* Active Job allows you to [prefix the queue names](http://edgeguides.rubyonrails.org/active_job_basics.html#naming-queues) of all jobs. Shoryuken supports this behavior natively. By default, though, queue names defined in the config file (or passed to the CLI), are not prefixed similarly. To have Shoryuken honor Active Job prefixes, you must enable that option explicitly. A good place to do that in Rails is in an initializer:
 
 ```ruby
 # config/initializers/shoryuken.rb
@@ -77,7 +77,7 @@ Shoryuken.active_job_queue_name_prefixing = true
 
 Queues configured as a URL (with any scheme, such as the `http://` URLs of ElasticMQ and LocalStack) or an ARN are not prefixed. See [[Queue URL]].
 
-#### Active Job Queue Adapters
+### Active Job Queue Adapters
 
 Shoryuken has two queue adapters, the default uses a synchronous producer, that is set up normally in your rails config as:
 
@@ -120,7 +120,7 @@ ActiveJob::Base.queue_adapter.wait_for_pending_sends(5)
 - On a FIFO queue, it does not keep the order of the jobs in a message group: each job is sent separately on a thread pool, so SQS can get them in a different order. If the order matters, use `:shoryuken`. See [[FIFO Queues]].
 - `ActiveJob.perform_all_later` is synchronous: it uses the batch send of `:shoryuken`, and its errors do not go to the error handler. See [[Bulk Enqueuing]].
 
-#### Set SQS SendMessage parameters with `.set`
+### Set SQS SendMessage parameters with `.set`
 
 ```ruby
 MyJob.set(message_group_id: 'abc123',
@@ -140,7 +140,7 @@ A `retry_on` retry and an [[ActiveJob Continuations]] resume keep the `message_g
 
 The SQS parameters you set with `.set` do not apply to `ActiveJob.perform_all_later`. A `wait` or `wait_until` set with `.set` on the job instance applies. See [[Bulk Enqueuing]].
 
-#### FIFO deduplication
+### FIFO deduplication
 
 For FIFO queues, the adapter derives a `message_deduplication_id` from the serialized job (without `job_id` and `enqueued_at`). So two enqueues of the same job class with the same arguments within the SQS 5-minute deduplication window collapse into one. To turn this off:
 
@@ -151,11 +151,11 @@ Shoryuken.active_job_fifo_message_deduplication = false
 
 Each enqueue then still gets a `message_deduplication_id` while `Shoryuken.fifo_message_deduplication` is `true` (the default): a SHA-256 hash of the full message body. The body includes the unique `job_id`, so SQS does not deduplicate the enqueues. With both settings at `false`, give a `message_deduplication_id` with `.set`, or enable `ContentBasedDeduplication` on the queue. See [[FIFO Queues]].
 
-#### More features
+### More features
 
 The adapter also supports bulk enqueuing with `ActiveJob.perform_all_later` ([[Bulk Enqueuing]]), ActiveJob Continuations ([[ActiveJob Continuations]]) and CurrentAttributes persistence ([[CurrentAttributes]]).
 
-### How to use [`retry_on`](https://edgeguides.rubyonrails.org/active_job_basics.html#retrying-or-discarding-failed-jobs)
+## How to use [`retry_on`](https://edgeguides.rubyonrails.org/active_job_basics.html#retrying-or-discarding-failed-jobs)
 
 `retry_on` sends a failed job again as a new message. `attempts` includes the first run, so `attempts: 3` sends the job again 2 times. What happens after the last attempt depends on whether `retry_on` has a block:
 
@@ -179,7 +179,7 @@ end
 
 On a FIFO queue, the move to the DLQ breaks the order of the message group, see [[FIFO Queues|FIFO Queues#failures-and-dead-letter-queues]].
 
-#### `retry_on` waits over 15 minutes
+### `retry_on` waits over 15 minutes
 
 A `retry_on` wait over 15 minutes makes the job run again on each receive while it keeps raising that error. The retry's enqueue raises `Shoryuken::Errors::InvalidDelayError` inside the worker, so Shoryuken does not delete the message. SQS delivers the original message again with the same `retry_on` attempt count, so `retry_on` computes the same wait and fails the same way on each receive. The attempts never run out, the `retry_on` block never runs, and logs and exception handlers get `Shoryuken::Errors::InvalidDelayError`, not the job's error (the job's error is its `cause`). The loop ends when a run finishes without raising (for example the job succeeds) and Shoryuken deletes the message, when a redrive policy moves the message to the DLQ, or when the message retention period ends.
 
@@ -195,7 +195,7 @@ retry_on Timeout::Error, wait: ->(executions) { [executions**4 + 2, 900].min }, 
 retry_on Net::OpenTimeout, wait: 15.minutes, jitter: 0, attempts: 5
 ```
 
-#### `executions` and SQS redeliveries
+### `executions` and SQS redeliveries
 
 Under Shoryuken, a job's `executions` counts ActiveJob's own runs plus one for each SQS redelivery of the same message. It grows by one on each `retry_on` retry, as in plain ActiveJob. It also grows by one each time SQS delivers the same message again: after an error that `retry_on` does not handle, or after a visibility timeout.
 
