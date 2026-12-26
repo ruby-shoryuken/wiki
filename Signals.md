@@ -3,7 +3,7 @@ Shoryuken traps the `INT`, `TERM`, `USR1`, `TSTP` and `TTIN` signals.
 | Signal | Effect | Process exits |
 | -------- | -------- | --------------- |
 | `TTIN` | Logs the backtraces of all threads | No |
-| `TSTP` | Graceful stop: stops fetching and waits up to `timeout` for busy workers | No |
+| `TSTP` | Quiet: stops fetching; busy workers and the process keep running | No |
 | `USR1` | Graceful stop, then exit | Yes |
 | `TERM`, `INT` | Hard shutdown: kills busy workers after `timeout` | Yes |
 
@@ -25,9 +25,9 @@ kill -TTIN [shoryuken_pid]
 
 ## TSTP
 
-TSTP tells Shoryuken to shut down gracefully. It stops fetching from SQS and waits up to `timeout` for busy workers to finish.
+TSTP quiets Shoryuken: it stops fetching from SQS and fires the `quiet` event. Busy workers keep running, without a time limit, and the process stays up until TERM, INT or USR1 stops it.
 
-This signal does not exit Shoryuken, you still need to TERM for exiting the process.
+Messages returned by a receive that is still running when TSTP arrives are made visible again at once, so another consumer can receive them. `Shoryuken.healthy?` stays `true` while the process is quiet.
 
 ```shell
 kill -TSTP [shoryuken_pid]
@@ -43,13 +43,13 @@ Shoryuken exits with status 0 once the graceful stop ends. When Shoryuken sent U
 kill -USR1 [shoryuken_pid]
 ```
 
-A hung worker cannot block a graceful stop (USR1 and TSTP).
+A hung worker cannot block a graceful stop.
 
 Before the `timeout` window starts, a graceful stop waits for a running `ReceiveMessage` call to return. With [[Long Polling]], that call takes up to the long poll wait (`wait_time_seconds`, or the queue's `ReceiveMessageWaitTimeSeconds` when Shoryuken sends none).
 
 ## TERM
 
-TERM tells Shoryuken to hard shutdown. Any processors that do not finish within `timeout` are hard terminated. TERM does not wait for a running `ReceiveMessage` call before the `timeout` starts: the call counts like a busy worker and is stopped when `timeout` ends. A TERM during a graceful stop (USR1 or TSTP) also kills busy workers after `timeout`, even while the graceful stop waits for a `ReceiveMessage` call. The default `timeout` is 8 seconds. See [[Shutdown|Deployment#shutdown]] for platform shutdown windows.
+TERM tells Shoryuken to hard shutdown. Any processors that do not finish within `timeout` are hard terminated. TERM does not wait for a running `ReceiveMessage` call before the `timeout` starts: the call counts like a busy worker and is stopped when `timeout` ends. A TERM during a graceful stop also kills busy workers after `timeout`, even while the graceful stop waits for a `ReceiveMessage` call. The default `timeout` is 8 seconds. See [[Shutdown|Deployment#shutdown]] for platform shutdown windows.
 
 When a stop kills busy workers after `timeout`, Shoryuken logs a warning with their count, for example `Killing 2 busy workers after the 8s shutdown timeout`. When killed workers still run 1 second after the kill, it logs a warning for each processing group with such messages, for example `1 message(s) of killed workers still running in group default stay in flight until their visibility timeout`.
 
@@ -65,9 +65,10 @@ INT (for example Ctrl+C in a terminal) does the same as TERM.
 
 | Signal | Events fired |
 | -------- | -------------- |
-| `TSTP`, `USR1` | `quiet`, `shutdown`, `stopped` |
+| `TSTP` | `quiet` |
+| `USR1` | `quiet`, `shutdown`, `stopped` |
 | `TERM`, `INT` | `shutdown`, `stopped` |
 
-A signal that arrives after a stop has completed fires no events. For example, `TERM` after a completed `TSTP` stop only exits the process: the `shutdown` and `stopped` handlers do not run again.
+After `TSTP` fires `quiet`, a later `USR1` does not fire it again; `TERM` and `INT` never fire it.
 
 See [[Lifecycle Events]].

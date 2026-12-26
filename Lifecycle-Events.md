@@ -1,4 +1,4 @@
-Shoryuken fires process lifecycle events when starting up and shutting down:
+Shoryuken fires process lifecycle events at startup, when it quiets and shuts down, and during processing:
 
 ```ruby
 Shoryuken.configure_server do |config|
@@ -7,7 +7,7 @@ Shoryuken.configure_server do |config|
   end
 
   config.on(:quiet) do
-    # called for soft shutdown (kill -USR1 or kill -TSTP), before calling shutdown
+    # called when the process quiets: kill -TSTP, or kill -USR1 unless a TSTP fired it already
   end
 
   config.on(:dispatch) do |event|
@@ -21,7 +21,7 @@ Shoryuken.configure_server do |config|
   end
 
   config.on(:shutdown) do
-    # called when shut-downing
+    # called when shutting down
   end
 
   config.on(:stopped) do

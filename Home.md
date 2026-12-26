@@ -5,6 +5,7 @@ Shoryuken is a super-efficient AWS SQS thread-based message processor for Ruby.
 ## Getting started
 
 - [[Getting Started]] - Installation and basic setup
+- [[How Shoryuken works]] - How Shoryuken fetches, processes and retries messages
 - [[Configure the AWS Client]] - AWS credentials configuration
 - [[Complete Shoryuken Setup for Rails]] - Rails integration walkthrough
 

@@ -25,6 +25,6 @@ Put an idle queue in its own group and set long polling for that group only. See
 
 ## Shutdown
 
-A graceful stop (`USR1`, `TSTP`) first waits for the running `ReceiveMessage` call, so with long polling it can take up to the long poll wait in addition to the `timeout` for busy workers. See [[Signals]].
+A graceful stop (`USR1`) first waits for the running `ReceiveMessage` call, so with long polling it can take up to the long poll wait in addition to the `timeout` for busy workers. See [[Signals]].
 
 See [[Receive Message options]].
