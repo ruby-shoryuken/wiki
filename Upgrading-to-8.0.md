@@ -63,7 +63,7 @@ This guide covers the breaking changes and other changes introduced in Shoryuken
 
 - `TSTP` fires only the `quiet` event. `stop_callback` and the `shutdown` and `stopped` events, which ran on `TSTP`, run on the signal that follows; `quiet` does not fire again.
 - A `TERM`, `INT` or `USR1` handled before the quiet has begun, for example one sent together with `TSTP`, stops the process as it does without a `TSTP`; `TERM` and `INT` then fire no `quiet` event.
-- Busy workers run on without a limit; they were killed after `timeout`.
+- Busy workers run on without a limit. The stop killed them after `timeout` on 7.0.3 and 7.0.4, and waited for them without a limit on 7.0.0 to 7.0.2.
 - Messages returned by a receive in progress when `TSTP` arrives are made visible again at once; they were processed.
 - `Shoryuken.healthy?` stays `true` after `TSTP`; it was `false`.
 - The ActiveJob adapters' `stopping?` stays `false` after `TSTP`, so a continuable job runs on; it stopped at its next checkpoint.
