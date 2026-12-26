@@ -25,7 +25,7 @@ Some options available in the configuration file are not available in the CLI (f
 | `-C, --config FILE` | Path to the YAML configuration file |
 | `-R, --rails` | Load the Rails application |
 | `-r, --require PATH` | Dir or path of the workers |
-| `-q, --queues QUEUE[,WEIGHT] ...` | Queues to process, with optional weights |
+| `-q, --queues QUEUE[,WEIGHT] ...` | Queues to process, with optional weights. A repeated `-q` adds to the list |
 | `-c, --concurrency INT` | Processor threads to use |
 | `-t, --timeout INT` | Hard shutdown timeout in seconds |
 | `-D, --delay SECONDS` | Seconds to pause fetching from an empty queue |
@@ -42,6 +42,9 @@ shoryuken -R -C config/shoryuken.yml
 
 # Several queues with weights
 shoryuken -R -q critical,3 default,2 low,1
+
+# The same queues with a repeated -q: each -q adds to the list
+shoryuken -R -q critical,3 -q default,2 -q low,1
 
 # Daemonize with a log file and a PID file
 shoryuken -R -C config/shoryuken.yml -d -L log/shoryuken.log -P tmp/pids/shoryuken.pid
