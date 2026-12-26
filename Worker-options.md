@@ -167,7 +167,7 @@ That timeout is the `visibility_timeout` set for the queue or its group in [[sqs
 
 *Note:* This feature is not supported when using [[batch=true|Worker options#batch]].
 
-To enable it for ActiveJob jobs with `-R`, set `Shoryuken.default_worker_options` in `config/application.rb` (see [Default worker options](#default-worker-options)). The default also turns it on for every Shoryuken worker that does not set the option itself.
+To enable it for ActiveJob jobs with `-R`, set `Shoryuken.default_worker_options` in `config/application.rb` (see [Default worker options](#default-worker-options)).
 
 ### retry_intervals
 
