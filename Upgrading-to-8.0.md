@@ -60,9 +60,9 @@ This guide covers the breaking changes and other changes introduced in Shoryuken
 
 ### A repeated -q appends to the queue list
 
-**Breaking:** A repeated `-q`/`--queues` now appends to the queue list instead of replacing it ([#1288](https://github.com/ruby-shoryuken/shoryuken/pull/1288)). `shoryuken start -q a -q b` processes the queues of every `-q`, `-q a b -q c` processes all three queues, and `-q a,3 -q b,1` keeps the weight of every `-q`. On 7.0.0 to 7.0.4 only the queues of the last `-q` counted: the earlier ones were dropped and their messages stayed in SQS. `shoryuken start` now exits with status 1 when a queue of an earlier `-q` does not exist; on 7.0.0 to 7.0.4 it booted and processed only the queues of the last `-q`.
+**Breaking:** A repeated `-q`/`--queues` now appends to the queue list instead of replacing it ([#1288](https://github.com/ruby-shoryuken/shoryuken/pull/1288)). `shoryuken start -q a -q b` processes the queues of every `-q`, `-q a b -q c` processes all three queues, and `-q a,3 -q b,1` keeps the weight of every `-q`. A queue named in more than one `-q` gets the sum of its weights: `-q a,3 -q a,1` gives `a` weight 4. On 7.0.0 to 7.0.4 only the queues of the last `-q` counted: the earlier ones were dropped and their messages stayed in SQS, and `-q a,3 -q a,1` gave `a` weight 1. `shoryuken start` exits with status 1 when a queue of an earlier `-q` does not exist; on 7.0.0 to 7.0.4 it booted and processed only the queues of the last `-q`. In daemon mode with `-r` or `require` the queues load after the fork, so a command with a missing queue exits with status 0 and the daemon stops with the error in its log file (see [Daemon mode checks](#daemon-mode-checks)).
 
-**Action Required:** In a command that repeats `-q`, remove the queues it must not process and make sure the queues that stay exist. A command that uses `-q` once is unchanged.
+**Action Required:** In a command that repeats `-q`, remove the queues it must not process and make sure the queues that stay exist. Give each queue a single entry: a queue named in two `-q`s gets the summed weight. A command that uses `-q` once is unchanged.
 
 ### TSTP quiets instead of a graceful stop
 
