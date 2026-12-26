@@ -69,6 +69,6 @@ INT (for example Ctrl+C in a terminal) does the same as TERM.
 | `USR1` | `quiet`, `shutdown`, `stopped` |
 | `TERM`, `INT` | `shutdown`, `stopped` |
 
-After `TSTP` fires `quiet`, a later `USR1` does not fire it again; `TERM` and `INT` never fire it.
+After `TSTP` fires `quiet`, a later `USR1` does not fire it again; `TERM` and `INT` never fire it. A `TERM` or `INT` handled before a `TSTP` quiet has begun, for example one sent together with `TSTP`, stops the process without the `quiet` event.
 
 See [[Lifecycle Events]].

@@ -2,7 +2,7 @@ Shoryuken supports ActiveJob Continuations (Rails 8.1+). A continuable job runs 
 
 ## What Shoryuken provides
 
-Rails asks the queue adapter whether the worker is shutting down. The Shoryuken adapter answers with `stopping?`, which is `true` once the launcher of the `shoryuken` CLI starts to stop: after `USR1`, `TERM` or `INT` (see [[Signals]]). `TSTP` does not set it: a continuable job runs on past its checkpoints. With a `Shoryuken::Launcher` that you start yourself inside another process, `stopping?` is always `false`: jobs never stop at a checkpoint. When that launcher stops, a busy job is killed at `timeout` and its message becomes visible again at once. A job that does not stop when killed, for example one waiting in a blocking call, keeps its message hidden until the visibility timeout. The job then runs again from that message, so the steps it finished since that message was sent run again.
+Rails asks the queue adapter whether the worker is shutting down. The Shoryuken adapter answers with `stopping?`, which is `true` once the launcher of the `shoryuken` CLI starts to stop: after `USR1`, `TERM` or `INT` (see [[Signals]]). `TSTP` does not set it: a continuable job runs on past its checkpoints. With a `Shoryuken::Launcher` that you start yourself inside another process, `stopping?` is always `false`: jobs never stop at a checkpoint. When that launcher stops, a busy job is killed at `timeout` and its message becomes visible again at once. A job that does not stop when killed, for example one waiting in a blocking call, keeps its message hidden until the visibility timeout. When Shoryuken fails to make the message visible again, the message also stays hidden until its visibility timeout. The job then runs again from that message, so the steps it finished since that message was sent run again.
 
 When the job is enqueued again to resume, the adapter sends it like any other job. A resume time in the past is delivered at once. The resume keeps the `message_group_id` and the custom `message_attributes` of the message the job was received from, but not its `message_deduplication_id` (see [[Set SQS SendMessage parameters with .set|Rails Integration Active Job#set-sqs-sendmessage-parameters-with-set]]).
 
@@ -20,3 +20,5 @@ When the job is enqueued again to resume, the adapter sends it like any other jo
     self.resume_options = { wait: 0 }
   end
   ```
+
+- A job that runs again from its message does so because SQS delivers that message again. With a redrive policy, SQS moves the message to a dead-letter queue after `maxReceiveCount` receives instead, and the job does not run again (see [[Retrying a message]]).

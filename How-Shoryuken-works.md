@@ -77,4 +77,6 @@ In-flight messages:
 - A message that Shoryuken has received but not started is made visible again at once when it stops, so another consumer can take it. For the messages of a receive that is still running when the signal arrives: `USR1` waits for that receive and still processes them, unless `TSTP` came first; `TSTP`, `TERM` and `INT` do not wait, and those messages are made visible again at once unless a worker has already taken one.
 - A worker still busy when `timeout` ends is killed, and its message is made visible again at once. A killed worker that keeps running, for example inside a blocking call, holds its message hidden until the visibility timeout ends.
 
+When Shoryuken fails to make a message visible again, the message stays in flight until its visibility timeout.
+
 See [[Shutdown|Deployment#shutdown]] for `timeout` and the platform shutdown windows.

@@ -25,7 +25,7 @@ Some options available in the configuration file are not available in the CLI (f
 | `-C, --config FILE` | Path to the YAML configuration file |
 | `-R, --rails` | Load the Rails application |
 | `-r, --require PATH` | Dir or path of the workers |
-| `-q, --queues QUEUE[,WEIGHT] ...` | Queues to process, with optional weights |
+| `-q, --queues QUEUE[,WEIGHT] ...` | Queues to process, with optional weights. A repeated `-q` adds to the list |
 | `-c, --concurrency INT` | Processor threads to use |
 | `-t, --timeout INT` | Hard shutdown timeout in seconds |
 | `-D, --delay SECONDS` | Seconds to pause fetching from an empty queue |
@@ -42,6 +42,9 @@ shoryuken -R -C config/shoryuken.yml
 
 # Several queues with weights
 shoryuken -R -q critical,3 default,2 low,1
+
+# The same queues with a repeated -q: each -q adds to the list
+shoryuken -R -q critical,3 -q default,2 -q low,1
 
 # Daemonize with a log file and a PID file
 shoryuken -R -C config/shoryuken.yml -d -L log/shoryuken.log -P tmp/pids/shoryuken.pid
@@ -317,7 +320,7 @@ Default: `nil`
 
 The executor that runs the workers and, for each processing group, the loop that fetches messages and hands them to the workers. With `nil`, Shoryuken uses its own `Concurrent::CachedThreadPool`. It does not have to be a concurrent-ruby executor (see [[launcher_executor accepts any executor|Upgrading to 8.0#launcher_executor-accepts-any-executor]]). Any object with these methods works:
 
-- `post { ... }` runs the block on another thread and returns without waiting for it. To reject the block, it raises `Concurrent::RejectedExecutionError`. When it rejects a worker's block, Shoryuken makes the message visible again. When it rejects a fetch loop's block, the processing group stops fetching messages. An executor that runs the block in the calling thread overflows the stack, because each fetch posts the next fetch from inside its block.
+- `post { ... }` runs the block on another thread and returns without waiting for it. To reject the block, it raises `Concurrent::RejectedExecutionError`. When it rejects a worker's block, Shoryuken makes the message visible again. When Shoryuken fails to make the message visible again, the message stays in flight until its visibility timeout. When it rejects a fetch loop's block, the processing group stops fetching messages. An executor that runs the block in the calling thread overflows the stack, because each fetch posts the next fetch from inside its block.
 - `running?` returns `false` once the executor is shut down.
 - `shutdown` stops accepting new blocks and lets the posted ones finish.
 - `wait_for_termination(timeout)` waits up to `timeout` seconds (`nil`: no limit) for the posted blocks to finish and returns `true` when they did.
