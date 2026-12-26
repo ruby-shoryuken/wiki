@@ -58,7 +58,7 @@ This guide covers the breaking changes and other changes introduced in Shoryuken
 - An argument after `--` is never an option value: Thor gave it to an option left without one, so `start -q a -- b` processed the queues `a` and `b` and `start -L -- x` logged to `x`.
 - An argument after `--` that starts with `-` is now an argument: on 7.0.0 to 7.0.4 Thor split a name of `-` plus only letters into switches when one of its letters was a short option of the command, and read a name that is itself an option as that option, so `shoryuken sqs purge -- -queue` printed `ERROR: "shoryuken sqs purge" was called with arguments ["-q", "-u", "-u"]` and exited with status 0 without purging anything, because the `e` of `-queue` is the `-e` endpoint option.
 
-Exit statuses change for an unknown command, an unknown option, an extra argument, a missing value of a numeric option or of `-q`/`--queues`, a non-numeric option value and an ambiguous command prefix, and for `sqs` options before the command; the message for an unknown option changes too. See [Unknown command, option or argument exits 1](#unknown-command-option-or-argument-exits-1) and [sqs options must follow the command](#sqs-options-must-follow-the-command).
+Exit statuses change for an unknown command, an unknown option, an extra argument, a missing argument, a missing value of a numeric option, of `-q`/`--queues` or of `-a`/`--attributes`, a non-numeric option value and an ambiguous command prefix, and for `sqs` options before the command; the message for an unknown option changes too. See [Unknown command, option or argument exits 1](#unknown-command-option-or-argument-exits-1) and [sqs options must follow the command](#sqs-options-must-follow-the-command).
 
 **Action Required:** Replace uses of the removed `tree` command. Check scripts that parse the help output, pass a leading `-D`, rely on an option taking the value that follows `--`, or pass `sqs` a queue name that starts with `-` after `--`.
 
@@ -118,9 +118,9 @@ Exit statuses change for an unknown command, an unknown option, an extra argumen
 
 ### Unknown command, option or argument exits 1
 
-**Breaking:** `shoryuken` exits with status 1 on an unknown command, an unknown option, an extra argument, a missing value of a numeric option or of `-q`/`--queues`, a non-numeric option value and an ambiguous command prefix ([#1102](https://github.com/ruby-shoryuken/shoryuken/pull/1102)). On 7.0.0 to 7.0.4 Thor printed the error and exited with status 0, for `start`, `version` and the `sqs` subcommands, so scripts and process managers took a command that did nothing for a success. An unknown option now fails with `Unknown switches`: `start --bogus` printed `ERROR: "shoryuken start" was called with arguments ["--bogus"]` on 7.0.0 to 7.0.4, and `sqs ls --bogus` took the option as the queue name prefix.
+**Breaking:** `shoryuken` exits with status 1 on an unknown command, an unknown option, an extra argument, a missing argument, a missing value of a numeric option, of `-q`/`--queues` or of `-a`/`--attributes`, a non-numeric option value and an ambiguous command prefix ([#1102](https://github.com/ruby-shoryuken/shoryuken/pull/1102)). On 7.0.0 to 7.0.4 Thor printed the error and exited with status 0, for `start`, `version` and the `sqs` subcommands, so scripts and process managers took a command that did nothing for a success. An unknown option now fails with `Unknown switches`: `start --bogus` printed `ERROR: "shoryuken start" was called with arguments ["--bogus"]` on 7.0.0 to 7.0.4, and `sqs ls --bogus` took the option as the queue name prefix.
 
-**Action Required:** Fix commands and scripts that relied on the exit status 0 for a bad command, option, argument, a non-numeric option value or a missing value of a numeric option or of `-q`/`--queues`.
+**Action Required:** Fix commands and scripts that relied on the exit status 0 for a bad command, option, argument, a non-numeric option value or a missing value of a numeric option, of `-q`/`--queues` or of `-a`/`--attributes`.
 
 ### ActiveJob delays over 15 minutes raise InvalidDelayError
 
