@@ -7,7 +7,7 @@ The job runs longer than the message's visibility timeout. SQS then makes the me
 To keep the message hidden while the job runs, do one of these:
 
 - Set the visibility timeout above the worst-case run time of the job. That is the queue's `VisibilityTimeout`, or the `visibility_timeout` in [[Receive Message options]] when you set one there for the queue or its group.
-- Set [[auto_visibility_timeout: true|Worker options#auto_visibility_timeout]] in the worker's `shoryuken_options`, so that Shoryuken extends the timeout while the job runs. It does not apply to `batch: true` workers or to ActiveJob jobs: for them, use the first fix.
+- Set [[auto_visibility_timeout: true|Worker options#auto_visibility_timeout]] in the worker's `shoryuken_options`, so that Shoryuken extends the timeout while the job runs. It does not apply to `batch: true` workers: for them, use the first fix. For ActiveJob jobs, if you start Shoryuken with `-R` (it loads the Rails app), set it through `Shoryuken.default_worker_options` in `config/application.rb` (see [[Default worker options|Worker options#default-worker-options]]).
 
 If ActiveRecord also raises `could not obtain a connection from the pool`, the database pool is smaller than the threads that use it. See the note under [[concurrency|Shoryuken options#concurrency]].
 
