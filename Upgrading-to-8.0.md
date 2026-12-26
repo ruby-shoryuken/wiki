@@ -8,6 +8,7 @@ This guide covers the breaking changes and other changes introduced in Shoryuken
     - [Minimum Ruby version: 3.3.0](#minimum-ruby-version-330)
     - [Minimum Rails version: 8.0](#minimum-rails-version-80)
 - [Breaking changes](#breaking-changes)
+    - [TSTP quiets instead of a graceful stop](#tstp-quiets-instead-of-a-graceful-stop)
     - [Default worker options require String keys](#default-worker-options-require-string-keys)
     - [CLI rebuilt on OptionParser](#cli-rebuilt-on-optionparser)
     - [shoryuken_class runs only registered workers](#shoryuken_class-runs-only-registered-workers)
@@ -55,6 +56,20 @@ This guide covers the breaking changes and other changes introduced in Shoryuken
 **Action Required:** If you are using Rails 7.2, you must upgrade Rails or remain on Shoryuken 7.0.x.
 
 ## Breaking changes
+
+### TSTP quiets instead of a graceful stop
+
+**Breaking:** `TSTP` now quiets `shoryuken start` instead of doing a graceful stop ([#1285](https://github.com/ruby-shoryuken/shoryuken/pull/1285)). It stops fetching from SQS and keeps the process and its busy workers running until `TERM`, `INT` or `USR1` stops it. On 7.0.0 to 7.0.4 `TSTP` ran the full graceful stop but did not exit. Now:
+
+- `TSTP` fires only the `quiet` event. The `on_stop` block and the `shutdown` and `stopped` events, which ran on `TSTP`, run on the signal that follows; `quiet` does not fire again.
+- A `TERM`, `INT` or `USR1` handled before the quiet has begun, for example one sent together with `TSTP`, stops the process as it does without a `TSTP`; `TERM` and `INT` then fire no `quiet` event.
+- Busy workers run on without a limit. The stop killed them after `timeout` on 7.0.3 and 7.0.4, and waited for them without a limit on 7.0.0 to 7.0.2.
+- Messages returned by a receive in progress when `TSTP` arrives are made visible again at once; they were processed.
+- `Shoryuken.healthy?` stays `true` after `TSTP`; it was `false`.
+- The ActiveJob adapters' `stopping?` stays `false` after `TSTP`, so a continuable job runs on; it stopped at its next checkpoint.
+- `Launcher#quiet` (new) does the same in a process that runs its own launcher.
+
+**Action Required:** To stop the workers, send `USR1` (a graceful stop, then exit) in place of `TSTP`. Code that must run on `TSTP` goes in a `quiet` handler, not in `shutdown`, `stopped` or `on_stop`. See [[Signals]].
 
 ### Default worker options require String keys
 
