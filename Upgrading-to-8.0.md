@@ -94,7 +94,7 @@ Exit statuses change for command-line errors and for `sqs` options before the co
 
 ### Raw perform_in and perform_at delays
 
-**Breaking:** A raw worker `perform_at`/`perform_in` sends a time in the past or a negative interval with a delay of 0, and raises `Shoryuken::Errors::FifoDelayNotSupportedError` for a delay on a FIFO queue, as the ActiveJob adapter does ([#1163](https://github.com/ruby-shoryuken/shoryuken/pull/1163)). On 7.0.0 to 7.0.4 both cases raised `Aws::SQS::Errors::InvalidParameterValue` from SQS, except that a time in the past or a negative interval under 1 second sent a delay of 0. The FIFO check runs before the send. An interval of 0 on a FIFO queue is still sent.
+**Breaking:** A raw worker `perform_at`/`perform_in` sends a time in the past or a negative interval with a delay of 0, and raises `Shoryuken::Errors::FifoDelayNotSupportedError` for a delay on a FIFO queue, as the ActiveJob adapter does ([#1163](https://github.com/ruby-shoryuken/shoryuken/pull/1163)). On 7.0.0 to 7.0.4 both cases raised `Aws::SQS::Errors::InvalidParameterValue` from SQS, except that a time or interval less than 1 second in the past sent a delay of 0. The FIFO check runs before the send. An interval of 0 on a FIFO queue is still sent.
 
 **Action Required:** Code that rescues `Aws::SQS::Errors::InvalidParameterValue` for the FIFO case must rescue `Shoryuken::Errors::FifoDelayNotSupportedError` (or `Shoryuken::Errors::BaseError`) instead. See [[Sending a message]].
 
