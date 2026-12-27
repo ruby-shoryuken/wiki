@@ -44,7 +44,7 @@ groups:
 
 *Note:* If you want to make sure to process only one message at time for a given queue while running multiple Shoryuken processes, have a look at [[FIFO Queues]].
 
-### Polling strategy per group
+## Polling strategy per group
 
 ```yaml
 groups:
@@ -60,7 +60,7 @@ groups:
 
 See [[Polling strategies]].
 
-### Long polling per group
+## Long polling per group
 
 ```ruby
 # config/initializers/shoryuken.rb
