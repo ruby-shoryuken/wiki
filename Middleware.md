@@ -12,6 +12,8 @@ end
 
 Shoryuken builds a new instance of each middleware for every message it processes (one per batch for a [[batch|Worker options#batch]] worker), so do not keep state between messages in instance variables.
 
+A middleware can change the parsed `body` in place, for example with `body.replace(...)`: the later middleware and `perform` see the change. Assigning a new object to the `body` argument has no effect. See [[Large payloads]].
+
 ### Registering a global middleware
 
 ```ruby

@@ -33,6 +33,7 @@ Shoryuken is a super-efficient AWS SQS thread-based message processor for Ruby.
 - [[Retrying a message]] - Retry strategies and exponential backoff
 - [[SNS to SQS Fan out]] - Process messages that an SNS topic sends to SQS queues
 - [[Middleware]] - Server and client middleware for cross-cutting concerns
+- [[Large payloads]] - Offload payloads larger than the SQS limit to S3
 - [[Fibers Async]] - Send messages from fibers and run Async inside jobs
 - [[Lifecycle Events]] - Hooks for startup, shutdown and other events
 - [[Scheduled Jobs]] - Recurring jobs with AWS services
