@@ -39,7 +39,7 @@ Shoryuken.client_middleware do |chain|
 end
 ```
 
-On a FIFO queue, when Shoryuken generates the `message_deduplication_id` (no explicit ID and `fifo_message_deduplication` on, the default), it hashes the original body, before the client middleware runs: dedup works on the payload, not on the pointer. For ActiveJob the adapter generates the ID and its hash leaves out `job_id` and `enqueued_at` (see [[FIFO Queues]]). With `fifo_message_deduplication` and `active_job_fifo_message_deduplication` both `false` and `ContentBasedDeduplication` on the queue, SQS hashes the pointer instead: its UUID is new for each send, so identical payloads are not deduplicated.
+On a FIFO queue, when Shoryuken generates the `message_deduplication_id` (no explicit ID), it hashes the original body, before the client middleware runs: dedup works on the payload, not on the pointer. A plain send gets that ID while `fifo_message_deduplication` is on (the default). For ActiveJob, while `active_job_fifo_message_deduplication` is on (the default), the adapter generates the ID and its hash leaves out `job_id` and `enqueued_at`; with only that setting `false`, `Queue` hashes the full body including the `job_id`, so distinct enqueues of the same job are not deduplicated. When no ID is generated (`fifo_message_deduplication` `false` for a plain send, both settings `false` for ActiveJob) and the queue has `ContentBasedDeduplication`, SQS hashes the pointer instead: its UUID is new for each send, so identical payloads are not deduplicated. See [[FIFO Queues]].
 
 Batch sends (`Shoryuken::Queue#send_messages`, ActiveJob `perform_all_later`) run the client middleware for each entry.
 
