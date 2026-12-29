@@ -11,7 +11,7 @@ The easiest way to add a shoryuken worker in Elastic Beanstalk is to simply add 
 
 ```text
 web: bundle exec puma -C /opt/elasticbeanstalk/config/private/pumaconf.rb --pidfile /var/app/current/tmp/pids/server.pid
-worker: bundle exec shoryuken -R -P /var/app/current/tmp/pids/shoryuken.pid -L /var/app/current/log/shoryuken.log
+worker: bundle exec shoryuken -R -C /var/app/current/config/shoryuken.yml -P /var/app/current/tmp/pids/shoryuken.pid -L /var/app/current/log/shoryuken.log
 ```
 
 ### Amazon Linux 2 with hooks (deprecated)
