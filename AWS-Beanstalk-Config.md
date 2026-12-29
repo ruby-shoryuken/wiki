@@ -4,7 +4,7 @@ To restart (or just start) Shoryuken on each deployment to Beanstalk, prepare th
 Make sure the selected EC2 instance type has enough memory to ensure the functioning of both the web server and Shoryuken.
 The instance role needs the SQS permissions listed in [[Amazon SQS IAM Policy for Shoryuken]].
 
-### Amazon Linux 2 and 2023 with Procfile
+### Amazon Linux 2023 with Procfile
 
 Generally, it is recommended to run more complex projects on AWS EB with your own Procfile, it gives greater control over the version of the web server and other parameters.
 The easiest way to add a shoryuken worker in Elastic Beanstalk is to simply add the command to run it to the Procfile as `worker:`
@@ -14,7 +14,7 @@ web: bundle exec puma -C /opt/elasticbeanstalk/config/private/pumaconf.rb --pidf
 worker: bundle exec shoryuken -R -C /var/app/current/config/shoryuken.yml -P /var/app/current/tmp/pids/shoryuken.pid -L /var/app/current/log/shoryuken.log
 ```
 
-### Amazon Linux 2 with hooks (deprecated)
+### Amazon Linux 2 with hooks (deprecated platform)
 
 `.platform/hooks/postdeploy/restart_shoryuken.sh`
 
