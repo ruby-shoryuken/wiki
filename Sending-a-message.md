@@ -34,7 +34,7 @@ Shoryuken::Client.queues('default').send_message(message_body: { example: "data"
 Shoryuken::Client.queues('default').send_messages(['msg 1', 'msg 2'])
 ```
 
-`send_message` and `send_messages` do not change the Hash or the batch entries you pass, so you can reuse them for the next message.
+`send_message` and `send_messages` do not change the Hash or the batch entries you pass, so you can reuse them for the next message. Client middleware that changes a nested Hash in place (for example `message_attributes`) still changes the one you passed, so a reused Hash carries the middleware's change to the next message. See [[Client middleware|Middleware#client-middleware]].
 
 ### Sending a message directly for ActiveJob workers
 
