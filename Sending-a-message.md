@@ -34,6 +34,8 @@ Shoryuken::Client.queues('default').send_message(message_body: { example: "data"
 Shoryuken::Client.queues('default').send_messages(['msg 1', 'msg 2'])
 ```
 
+`send_message` and `send_messages` do not change the Hash or the batch entries you pass, so you can reuse them for the next message.
+
 ### Sending a message directly for ActiveJob workers
 
 In the case that the job message is generated outside of your Rails Shoryuken via ActiveJob environment (like from a serverless function), you can still send a message to be processed by your workers.
