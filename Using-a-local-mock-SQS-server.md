@@ -1,6 +1,6 @@
 It is possible to configure Shoryuken to use a local mock SQS server implementation in place of Amazon's real SQS. This is useful, for example, when doing local development without an Internet connection.
 
-This guide shows two such servers: [ElasticMQ](https://github.com/softwaremill/elasticmq), which Shoryuken's own integration tests use, and [`moto`](https://github.com/spulec/moto).
+This guide shows two such servers: [ElasticMQ](https://github.com/softwaremill/elasticmq), which Shoryuken's own integration tests use, and [`moto`](https://github.com/getmoto/moto).
 
 ## ElasticMQ
 
@@ -43,7 +43,7 @@ aws:
 
 ### Install and run `moto` stand alone server mode
 
-[Install moto](https://github.com/spulec/moto#stand-alone-server-mode) with:
+[Install moto](https://docs.getmoto.org/en/latest/docs/server_mode.html) with:
 
 ```shell
 pip install moto[server]

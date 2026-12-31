@@ -28,7 +28,7 @@ See [OpsWorks Recipe](https://github.com/carpet/opsworks-shoryuken).
 
 ## AWS Elastic Beanstalk
 
-See [[.ebextension file here|AWS Beanstalk Config]].
+See [[AWS Beanstalk Config]].
 
 ## systemd integration
 
