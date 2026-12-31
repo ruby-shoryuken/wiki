@@ -47,7 +47,7 @@ This page lists every public Shoryuken setting with its default and where to set
 | `default_worker_options` | the worker defaults below | `Shoryuken.default_worker_options` | Defaults for `shoryuken_options`; a worker takes a copy when its class calls `shoryuken_options`, so set them before workers load | [[Worker options]] |
 | `server_middleware` | `Timing`, `NonRetryableException`, `ExponentialBackoffRetry`, `AutoDelete`, `AutoExtendVisibility`, plus `ActiveRecord` when `ActiveRecord::Base` is loaded | `Shoryuken.server_middleware` | Middleware chain around `perform` | [[Middleware]] |
 | `client_middleware` | empty chain | `Shoryuken.client_middleware` | Middleware chain around sending messages | [[Middleware]] |
-| `on(event)` | no handlers | `Shoryuken.on(:startup)` | Handlers for the lifecycle events: `startup`, `dispatch`, `utilization_update`, `quiet`, `shutdown`, `stopped`; the `utilization_update` payload carries a `sequence_number` that orders its busy count per group | [[Lifecycle Events]] |
+| `on(event)` | no handlers | `Shoryuken.on(:startup)` | Handlers for the lifecycle events: `startup`, `dispatch`, `utilization_update`, `quiet`, `shutdown`, `stopped`; the `utilization_update` payload carries a `sequence_number` that tells which event of a group is newer | [[Lifecycle Events]] |
 | `on_start` / `on_stop` | none | `Shoryuken.on_start`, `Shoryuken.on_stop` | A single callback run at server start or stop | [[Lifecycle Events]] |
 
 ## Group and queue settings
