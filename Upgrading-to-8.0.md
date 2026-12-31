@@ -27,6 +27,18 @@ This guide covers the breaking changes and other changes introduced in Shoryuken
 
 ## Breaking changes
 
+### Default shutdown timeout is 25 s
+
+**Breaking:** The default shutdown `timeout` is 25 seconds instead of 8 ([#1310](https://github.com/ruby-shoryuken/shoryuken/pull/1310)). Heroku, Kubernetes, ECS and Render wait 30 seconds after SIGTERM before they kill the process, so the old default cut busy workers off 22 seconds before the platform deadline. With [[Long Polling]] and the default `timeout`, an idle process can take up to the long poll wait (20 s at most) to stop on `TERM`; it was at most 8 s.
+
+**Action Required:** A platform that waits less than 30 s after SIGTERM can kill the process before the 25 s are up: set a lower `timeout` there, for example `timeout: 8` for plain `docker stop` (10 s window) or `timeout: 3` for Fly.io (5 s window). See [[Shutdown|Deployment#shutdown]].
+
+### Shoryuken.enable_reloading replaced by enable_reloading?
+
+**Breaking:** `Shoryuken.enable_reloading` was replaced with the `Shoryuken.enable_reloading?` reader ([#1304](https://github.com/ruby-shoryuken/shoryuken/pull/1304)). `Shoryuken.enable_reloading` now raises `NoMethodError`. `Shoryuken.enable_reloading = true` still enables code reloading, and `config.enable_reloading` inside a `Shoryuken.configure_server` or `Shoryuken.configure_client` block still works: the block gets the `Shoryuken::Options` object, which keeps the plain reader.
+
+**Action Required:** Read the setting with `Shoryuken.enable_reloading?`.
+
 ### A repeated -q appends to the queue list
 
 **Breaking:** A repeated `-q`/`--queues` now appends to the queue list instead of replacing it ([#1288](https://github.com/ruby-shoryuken/shoryuken/pull/1288)). `shoryuken start -q a -q b` processes the queues of every `-q`, `-q a b -q c` processes all three queues, and `-q a,3 -q b,1` keeps the weight of every `-q`. A queue named in more than one `-q` gets the sum of its weights: `-q a,3 -q a,1` gives `a` weight 4. On 7.0.0 to 7.0.4 only the queues of the last `-q` counted: the earlier ones were dropped and their messages stayed in SQS, and `-q a,3 -q a,1` gave `a` weight 1. `shoryuken start` exits with status 1 when a queue of an earlier `-q` does not exist; on 7.0.0 to 7.0.4 it booted and processed only the queues of the last `-q`. In daemon mode with `-r` or `require` the queues load after the fork, so a command with a missing queue exits with status 0 and the daemon stops with the error in its log file (see [Daemon mode checks](#daemon-mode-checks)).

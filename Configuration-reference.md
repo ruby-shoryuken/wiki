@@ -13,7 +13,7 @@ This page lists every public Shoryuken setting with its default and where to set
 | --- | --- | --- | --- | --- | --- | --- |
 | `concurrency` | `25` | `concurrency` | `-c` | - | Processing threads per group | [[Shoryuken options]] |
 | `delay` | `0.0` | `delay` | `-D` | - | Seconds to pause fetching from an empty queue | [[Shoryuken options]] |
-| `timeout` | `8` | `timeout` | `-t` | - | Seconds to wait for busy workers on shutdown | [[Shoryuken options]] |
+| `timeout` | `25` | `timeout` | `-t` | - | Seconds to wait for busy workers on shutdown | [[Shoryuken options]] |
 | `queues` | `[]` | `queues` | `-q` | `Shoryuken.add_queue` (after `add_group`) | Queues to fetch messages from, with optional weights | [[Shoryuken options]] |
 | `groups` | none | `groups` | - | `Shoryuken.add_group` | Processing groups: queues with their own concurrency, delay and polling strategy | [[Processing Groups]] |
 | `polling_strategy` | `WeightedRoundRobin` | `polling_strategy` | - | - | How a group chooses which queue to fetch from; the global value applies to the `default` group only (see [Group and queue settings](#group-and-queue-settings)) | [[Polling strategies]] |
@@ -47,7 +47,7 @@ This page lists every public Shoryuken setting with its default and where to set
 | `default_worker_options` | the worker defaults below | `Shoryuken.default_worker_options` | Defaults for `shoryuken_options`; a worker takes a copy when its class calls `shoryuken_options`, so set them before workers load | [[Worker options]] |
 | `server_middleware` | `Timing`, `NonRetryableException`, `ExponentialBackoffRetry`, `AutoDelete`, `AutoExtendVisibility`, plus `ActiveRecord` when `ActiveRecord::Base` is loaded | `Shoryuken.server_middleware` | Middleware chain around `perform` | [[Middleware]] |
 | `client_middleware` | empty chain | `Shoryuken.client_middleware` | Middleware chain around sending messages | [[Middleware]] |
-| `on(event)` | no handlers | `Shoryuken.on(:startup)` | Handlers for the lifecycle events: `startup`, `dispatch`, `utilization_update`, `quiet`, `shutdown`, `stopped` | [[Lifecycle Events]] |
+| `on(event)` | no handlers | `Shoryuken.on(:startup)` | Handlers for the lifecycle events: `startup`, `dispatch`, `utilization_update`, `quiet`, `shutdown`, `stopped`; the `utilization_update` payload carries a `sequence_number` that orders its busy count per group | [[Lifecycle Events]] |
 | `on_start` / `on_stop` | none | `Shoryuken.on_start`, `Shoryuken.on_stop` | A single callback run at server start or stop | [[Lifecycle Events]] |
 
 ## Group and queue settings

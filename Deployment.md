@@ -72,4 +72,4 @@ Set `timeout` below the time your platform waits before it kills the process, wi
 
 Sources: [Heroku](https://devcenter.heroku.com/articles/dyno-shutdown-behavior), [Kubernetes](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/), [Amazon ECS](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html), [Render](https://render.com/docs/deploys), [Docker](https://docs.docker.com/reference/cli/docker/container/stop), [Fly.io](https://fly.io/docs/reference/configuration/).
 
-On Fly.io, the default `timeout` of 8 s is above the 5 s window, so set `timeout` lower there (for example 3) or raise `kill_timeout`.
+The default `timeout` of 25 s is above the window of both `docker stop` (10 s) and Fly.io (5 s), so set `timeout` lower there (for example 8 for `docker stop` and 3 for Fly.io) or raise the platform window (`-t` of `docker stop`, `kill_timeout` on Fly.io).

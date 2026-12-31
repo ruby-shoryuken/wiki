@@ -17,7 +17,7 @@ Shoryuken.configure_server do |config|
 
   config.on(:utilization_update) do |event|
     # called when a processing group starts and when its number of busy processors changes
-    # event[:group], event[:max_processors], event[:busy_processors]
+    # event[:group], event[:max_processors], event[:busy_processors], event[:sequence_number]
   end
 
   config.on(:shutdown) do
@@ -53,11 +53,23 @@ Shoryuken also has `on_start` and `on_stop` (`Shoryuken.on_start { ... }`, or `c
 
 ## Utilization example
 
+The `:utilization_update` events of one group can arrive out of order. Within a group, a higher `event[:sequence_number]` means a newer `event[:busy_processors]`: a listener that tracks the busy count keeps the event with the highest number it sees for a group and drops the ones with a lower number. Shoryuken does not filter the events itself. The numbers are unique and increasing per process and shared by all groups, so a group's numbers can have gaps; numbers from different processes are not comparable.
+
+Handlers can run on several threads at once, so a listener that keeps the highest numbers needs a lock:
+
 ```ruby
 Shoryuken.configure_server do |config|
+  last_sequence = Hash.new(0)
+  lock = Mutex.new
+
   config.on(:utilization_update) do |event|
-    utilization = event[:busy_processors].to_f / event[:max_processors]
-    Shoryuken.logger.info "#{event[:group]} utilization: #{(utilization * 100).round}%"
+    lock.synchronize do
+      next if event[:sequence_number] <= last_sequence[event[:group]]
+
+      last_sequence[event[:group]] = event[:sequence_number]
+      utilization = event[:busy_processors].to_f / event[:max_processors]
+      Shoryuken.logger.info "#{event[:group]} utilization: #{(utilization * 100).round}%"
+    end
   end
 end
 ```

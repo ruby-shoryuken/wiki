@@ -44,7 +44,7 @@ At startup the server boots Rails (`-R`), opens the log file (`-L` or `logfile` 
 
 ## Log format
 
-The default formatter writes the UTC time, the process ID, the thread ID and the level. While a worker runs, each line also has `<worker>/<queue>/<message_id>`.
+The default formatter writes the UTC time, the process ID, the thread ID and the level. While a worker runs, each line also has `<worker>/<queue>/<message_id>`. `<worker>` is the worker class; for an Active Job job it is `ActiveJob/<job class>`. Text taken from a message has its control characters escaped (a newline shows as `\n`) and text longer than 200 characters cut to 200 and marked with `...`.
 
 ## AWS SDK log lines
 
