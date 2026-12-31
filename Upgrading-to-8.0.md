@@ -31,7 +31,7 @@ This guide covers the breaking changes and other changes introduced in Shoryuken
 
 **Breaking:** The default shutdown `timeout` is 25 seconds instead of 8 ([#1310](https://github.com/ruby-shoryuken/shoryuken/pull/1310)). Heroku, Kubernetes, ECS and Render wait 30 seconds after SIGTERM before they kill the process, so the old default cut busy workers off 22 seconds before the platform deadline. With [[Long Polling]] and the default `timeout`, an idle process can take up to the long poll wait (20 s at most) to stop on `TERM`; it was at most 8 s.
 
-**Action Required:** A platform that waits less than 30 s after SIGTERM can kill the process before the 25 s are up: set a lower `timeout` there, for example `timeout: 8` for plain `docker stop` (10 s window) or `timeout: 3` for Fly.io (5 s window). A deploy script that sends `TERM`, waits and then starts a new process must wait longer than `timeout`, so the old process stops before the new one starts: the scripts in [[AWS Beanstalk Config]] now wait 30 s. See [[Shutdown|Deployment#shutdown]].
+**Action Required:** A platform that waits less than 30 s after SIGTERM can kill the process before the 25 s are up: set a lower `timeout` there, for example `timeout: 8` for plain `docker stop` (10 s window) or `timeout: 3` for Fly.io (5 s window). A deploy script that sends `TERM`, waits and then starts a new process must wait more than 1 second above `timeout`, so the old process stops before the new one starts: the scripts in [[AWS Beanstalk Config]] now wait 30 s. See [[Shutdown|Deployment#shutdown]].
 
 ### Shoryuken.enable_reloading replaced by enable_reloading?
 

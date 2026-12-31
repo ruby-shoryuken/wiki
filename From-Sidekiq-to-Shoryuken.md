@@ -119,7 +119,7 @@ See [[Rails Integration Active Job]].
 
 ## Things to check
 
-- **Queues must exist.** Shoryuken does not create queues; create them with `shoryuken sqs create QUEUE-NAME` or in AWS. For a configured queue that does not exist, `shoryuken start` prints `[FAIL] The specified queue(s) <names> do not exist.` and exits with status 1; in daemon mode with `-r` or `require` the error goes to the log file instead (see [[Daemon mode|Shoryuken options#daemon-mode]]). A send to a queue that does not exist (`perform_async`, ActiveJob `perform_later`) raises `Shoryuken::Errors::QueueNotFoundError`.
+- **Queues must exist.** Shoryuken does not create queues; create them with `shoryuken sqs create QUEUE-NAME` or in AWS. For a configured queue that does not exist, `shoryuken start` prints `[FAIL] The specified queue(s) <names> do not exist.` and exits with status 1; in daemon mode with `-r` or `require` the error goes to the log file instead (see [[Daemon mode|Shoryuken options#daemon-mode]]).
 - **Retries.** A failed message comes back after the visibility timeout it was received with: the queue's `VisibilityTimeout`, or the `visibility_timeout` in [[Receive Message options]] when one is set for the queue or its group. Use [[retry_intervals|Worker options#retry_intervals]] for backoff and [[non_retryable_exceptions|Worker options#non_retryable_exceptions]] to drop messages that must not be retried. See [[Retrying a message]].
 - **Delays.** `perform_in` and `perform_at` accept up to 15 minutes. See [[Sending a message]].
 - **IAM.** The process needs SQS permissions. See [[Amazon SQS IAM Policy for Shoryuken]].
