@@ -65,6 +65,12 @@ This guide covers the breaking changes and other changes introduced in Shoryuken
 
 **Action Required:** Use String keys: `Shoryuken.default_worker_options = { 'auto_delete' => true }`. See [[Default worker options|Worker options#default-worker-options]].
 
+### Unknown keys in default worker options raise
+
+**Breaking:** `shoryuken check` and `shoryuken start` fail for a key of `Shoryuken.default_worker_options` that is not a worker option ([#1309](https://github.com/ruby-shoryuken/shoryuken/pull/1309)). Workers read these options with String keys, so on 7.0.0 to 7.0.4 a mistyped key such as `Shoryuken.default_worker_options['auto_delte'] = true` was ignored without a warning and had no effect. `check` prints `[FAIL] Shoryuken.default_worker_options.auto_delte is not a known worker option`, one line per bad key, and exits with status 1, and `Shoryuken::EnvironmentLoader.load_for_rails_console` raises `Shoryuken::Errors::InvalidConfigurationError`. `shoryuken start -d` exits with status 1 without `-r`; with `-r` the daemon logs the `[FAIL]` line to its logfile and stops while the launching command exits with status 0. Keys written after the CLI has booted, or in a process that runs neither `check` nor `start`, are not checked.
+
+**Action Required:** Remove or fix the unknown keys in `Shoryuken.default_worker_options` before you upgrade. See [[Default worker options|Worker options#default-worker-options]].
+
 ### CLI rebuilt on OptionParser
 
 **Breaking:** The `shoryuken` CLI is built on the stdlib `OptionParser`; the `thor` dependency is gone ([#1166](https://github.com/ruby-shoryuken/shoryuken/pull/1166)). Commands and their prefixes, option names, short aliases and clusters, defaults and value parsing stay the same, except for these differences and for a repeated `-q`/`--queues` (see [A repeated -q appends to the queue list](#a-repeated--q-appends-to-the-queue-list)):
