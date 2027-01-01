@@ -34,7 +34,7 @@ then
   kill -TERM `cat $PID_DIR/shoryuken.pid` || echo "The shoryuken process was not running."
 fi
 
-sleep 10
+sleep 30
 
 cd $APP_DEPLOY_DIR
 
@@ -94,7 +94,7 @@ files:
         kill -TERM `cat $PID_DIR/shoryuken.pid` || echo "The shoryuken process was not running."
       fi
 
-      sleep 10
+      sleep 30
 
       cd $APP_DEPLOY_DIR
 

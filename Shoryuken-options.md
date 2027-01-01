@@ -99,7 +99,7 @@ To list its options: `shoryuken help check`.
 
 ### Daemon mode
 
-In daemon mode (`-d` or `daemon: true`), `shoryuken start` checks the option values, and that a log file is set (`-L` or `logfile`), before it forks. Without `-r` or `require` in the configuration file, it also loads the queues and workers before the fork, so a queue that does not exist or a `polling_strategy` that is not a polling strategy fails there too. On such a failure, it prints `[FAIL] <message> (<error class>)` to stderr and exits with status 1. Invalid option values print one `[FAIL] <key path> <message> (<error class>)` line for each invalid option.
+In daemon mode (`-d` or `daemon: true`), `shoryuken start` checks the option values, and that a log file is set (`-L` or `logfile`), before it forks. Without `-r` or `require` in the configuration file, it also loads the queues and workers before the fork, so a queue that does not exist or a `polling_strategy` that is not a polling strategy fails there too. On such a failure, it prints `[FAIL] <message> (<error class>)` to stderr and exits with status 1. A queue that does not exist is the exception: it prints one `[FAIL] The specified queue(s) <names> do not exist.` line, without the class name. Invalid option values print one `[FAIL] <key path> <message> (<error class>)` line for each invalid option.
 
 With `-r` or `require`, the queues and workers load after the fork: the `shoryuken start` command exits with status 0, and their errors go only to the log file.
 
@@ -149,12 +149,12 @@ With `-R`, `shoryuken start` and `shoryuken check` log a warning when the sum of
 
 ### timeout
 
-Default: `8`
+Default: `25`
 
 The number of seconds Shoryuken waits for busy workers on shutdown. Workers that do not finish within this time are killed. See [[Signals]].
 
 ```yaml
-timeout: 25
+timeout: 8
 ```
 
 ### delay
@@ -377,7 +377,7 @@ With `retry_intervals` set, the handlers are still called when the message is no
 
 Shoryuken parses the message body before the server middleware chain runs, so no server middleware handles an error of the body parser (`non_retryable_exceptions` and `retry_intervals` included). In a batch worker, one body that fails to parse fails every message of the batch. See [[body_parser|Worker options#body_parser]].
 
-Shoryuken calls the handlers in list order. When a handler raises a `StandardError`, Shoryuken logs `Exception handler <name> failed: <error class>: <message>` at ERROR level and calls the remaining handlers. `<name>` is the module name or the Proc location (its `inspect`), otherwise the handler's class name. After all the handlers run, Shoryuken re-raises the error the handlers received, not the raising handler's error, so the message is not deleted. An error from a handler that is not a `StandardError` (for example `Interrupt` or `SystemExit`) is not rescued: it propagates and the remaining handlers do not run.
+Shoryuken calls the handlers in list order. When a handler raises a `StandardError`, Shoryuken logs `Exception handler <name> failed: <error class>: <message>` at ERROR level and calls the remaining handlers. `<name>` is the module name or the Proc location (its `inspect`), otherwise the handler's class name. After all the handlers run, Shoryuken re-raises the error the handlers received, not the raising handler's error, so the message is not deleted. An error from a handler that is not a `StandardError` (for example `Interrupt` or `SystemExit`) is not rescued: it propagates and the remaining handlers do not run. In the `Exception handler <name> failed:` line and in the `Message <id> will attempt retry due to error:` line above, `<message>` has its control characters escaped (a newline shows as `\n`) and text longer than 200 characters cut to 200 and marked with `...`.
 
 ```ruby
 Shoryuken.configure_server do |config|

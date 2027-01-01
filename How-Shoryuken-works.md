@@ -68,7 +68,7 @@ A queue whose worker has `batch: true` is fetched and processed as a batch: one 
 
 Shoryuken reacts to process signals (see [[Signals]]):
 
-- `USR1`: graceful stop. Fetching stops, a receive in progress is awaited, and the process waits up to `timeout` (default 8 seconds) for busy workers, then exits.
+- `USR1`: graceful stop. Fetching stops, a receive in progress is awaited, and the process waits up to `timeout` (default 25 seconds) for busy workers, then exits.
 - `TERM` or `INT`: hard shutdown. The same, without waiting for a receive in progress: that receive counts against `timeout` like a busy worker.
 - `TSTP`: quiet. Fetching stops and the process stays up: busy workers run on without a limit, until `TERM`, `INT` or `USR1` stops the process.
 
