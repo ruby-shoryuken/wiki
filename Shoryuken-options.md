@@ -124,11 +124,11 @@ An invalid value raises `Shoryuken::Errors::InvalidConfigurationError`, and the 
 | `require`, `logfile`, `pidfile` | `nil` or a String |
 | `daemon`, `rails`, `verbose` | `nil` or a boolean |
 
-In a group, Shoryuken knows only `concurrency`, `delay`, `polling_strategy` and `queues`. Other group keys get the unknown-key warning below.
+In a group, Shoryuken knows only `concurrency`, `delay`, `polling_strategy` and `queues`. Other group keys get one of the unknown-key warnings below.
 
 An unknown key, global or in a group, is not rejected. Shoryuken logs a warning, for example `Unknown option 'concurency' is ignored; check it for a typo`. So keys of your own in the options keep working.
 
-A key that names a Ruby-only setting gets a warning naming its Ruby setter instead, for example `Option 'cache_visibility_timeout' is ignored; set it in Ruby with Shoryuken.cache_visibility_timeout = ...`. Inside a group, the warning names the group key and the global setter: `Option 'groups.custom.enable_reloading' is ignored; set it in Ruby with Shoryuken.enable_reloading = ...`. It is only a warning: `start` runs and `check` passes.
+A key that names one of the five settings listed under [Options set in Ruby](#options-set-in-ruby) gets a warning naming its Ruby setter instead, for example `Option 'cache_visibility_timeout' is ignored; set it in Ruby with Shoryuken.cache_visibility_timeout = ...`. Inside a group, the warning names the group key and the global setter: `Option 'groups.custom.enable_reloading' is ignored; set it in Ruby with Shoryuken.enable_reloading = ...`. It is only a warning: `start` runs and `check` passes.
 
 For what to check before you upgrade, see [[Global option validation|Upgrading to 8.0#global-option-validation]].
 
@@ -166,7 +166,7 @@ It can also be set in Ruby:
 Shoryuken.thread_priority = 0
 ```
 
-The configuration file wins over a value set in a Rails initializer, as it does for every other option. An initializer's value applies when the file has no `thread_priority` key. A value set in a `-r` file wins over the file: that file loads after validation, so its value is not checked. A value from the file or an initializer must be an Integer, or `shoryuken check` and `shoryuken start` fail (see [Option validation](#option-validation)).
+The configuration file wins over a value set in a Rails initializer. An initializer's value applies when the file has no `thread_priority` key. A value set in a `-r` file wins over the file: that file loads after validation, so its value is not checked. A value from the file or an initializer must be an Integer, or `shoryuken check` and `shoryuken start` fail (see [Option validation](#option-validation)).
 
 ### timeout
 
