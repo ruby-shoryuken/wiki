@@ -93,7 +93,7 @@ When the queue rejects a message, `requeue` prints `Could not requeue <id>, code
 
 When a whole send request fails (for example a network error, `AccessDenied` or `BatchEntryIdsNotDistinct`), `requeue` stops and fails with one line (exit status 1): `[FAIL] Could not requeue <n> messages from <path> to <queue>: <error> (<error class>). Sent the first <s> lines of <path> (<a> requeued, <r> rejected), resume from line <line>`. A re-run with the whole file sends the requeued messages again.
 
-For a message from a FIFO queue, `requeue` sends a new `MessageDeduplicationId` and keeps its `MessageGroupId`. So requeueing the same dump file twice delivers its messages twice.
+For a message from a FIFO queue, `requeue` sends a new `MessageDeduplicationId` only when the target queue is FIFO (its name ends with `.fifo`). It keeps the message's `MessageGroupId` for both FIFO and standard targets. Requeueing the same dump file twice delivers its messages twice.
 
 `requeue` decodes the base64 Binary values. It also reads dump files without `binary_value_encoding`, whose Binary values it sends as they are.
 
@@ -122,7 +122,7 @@ When a delete from the source queue fails, `mv` prints `Could not delete <id>, c
 
 When a whole delete request fails, `mv` stops sending, because each further batch would then be in both queues. It prints `[FAIL] Could not delete moved messages from <source>: <error> (<error class>). Stopped, <n> messages were not sent, they stay in <source>. Moved <m> messages before the error`, then `[FAIL] Could not delete <k> moved messages from <source>`, and exits with status 1.
 
-For a message from a FIFO queue, `mv` sends a new `MessageDeduplicationId` and keeps its `MessageGroupId`.
+For a message from a FIFO queue, `mv` sends a new `MessageDeduplicationId` only when the target queue is FIFO (its name ends with `.fifo`). It keeps the message's `MessageGroupId` for both FIFO and standard targets.
 
 ## Draining a queue with dump and mv
 
