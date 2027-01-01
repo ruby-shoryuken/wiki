@@ -176,7 +176,7 @@ The changes below ship in 8.0. The [CHANGELOG](https://github.com/ruby-shoryuken
 
 ### Global option validation
 
-`shoryuken start` validates its options before it loads queues and workers ([#1067](https://github.com/ruby-shoryuken/shoryuken/pull/1067)). A configuration that started before can now fail to start with `Shoryuken::Errors::InvalidConfigurationError`, for example `concurrency: 0` or a malformed `queues` entry. An unknown key only logs a warning: check it for a typo. A key that names one of the five Ruby-only settings gets a warning naming its Ruby setter instead ([#1321](https://github.com/ruby-shoryuken/shoryuken/pull/1321), see [[Options set in Ruby|Shoryuken options#options-set-in-ruby]]).
+`shoryuken start` validates its options before it loads queues and workers ([#1067](https://github.com/ruby-shoryuken/shoryuken/pull/1067)). A configuration that started before can now fail to start with `Shoryuken::Errors::InvalidConfigurationError`, for example `concurrency: 0` or a malformed `queues` entry. An unknown key only logs a warning: check it for a typo. A key that names one of the five settings listed under [[Options set in Ruby|Shoryuken options#options-set-in-ruby]] gets a warning naming its Ruby setter instead ([#1321](https://github.com/ruby-shoryuken/shoryuken/pull/1321)).
 
 **Action Required:** Fix the option that the error names by its key path (`groups.<name>.<key>` inside a group). See [[Option validation|Shoryuken options#option-validation]].
 
