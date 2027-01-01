@@ -128,6 +128,8 @@ In a group, Shoryuken knows only `concurrency`, `delay`, `polling_strategy` and 
 
 An unknown key, global or in a group, is not rejected. Shoryuken logs a warning, for example `Unknown option 'concurency' is ignored; check it for a typo`. So keys of your own in the options keep working.
 
+A key that names a Ruby-only setting gets a warning naming its Ruby setter instead, for example `Option 'cache_visibility_timeout' is ignored; set it in Ruby with Shoryuken.cache_visibility_timeout = ...`. Inside a group, the warning names the group key and the global setter: `Option 'groups.custom.enable_reloading' is ignored; set it in Ruby with Shoryuken.enable_reloading = ...`. It is only a warning: `start` runs and `check` passes.
+
 For what to check before you upgrade, see [[Global option validation|Upgrading to 8.0#global-option-validation]].
 
 ## Configuration file options
@@ -147,6 +149,24 @@ concurrency: <%= ENV.fetch('YOUR_CONCURRENCY', 25) %>
 For ActiveRecord, the pool size is set in `config/database.yml`. The Rails 8.1 generator writes it as `max_connections`, older generators write `pool`, and Rails 8.1 still reads `pool` when `max_connections` is not set. A new Rails app sets it to `ENV.fetch("RAILS_MAX_THREADS") { 5 }`, so the pool holds 5 connections unless `RAILS_MAX_THREADS` is set, while Shoryuken's default `concurrency` is 25. Raise the key your file already has and do not add the other one: when `pool` and `max_connections` are set to different values, Rails stops at boot with an error such as `Ambiguous configuration: 'pool' (25) and 'max_connections' (5) are set to different values`.
 
 With `-R`, `shoryuken start` and `shoryuken check` log a warning when the sum of all group concurrencies is larger than the ActiveRecord pool, for example `Total concurrency 25 is larger than the ActiveRecord connection pool size 5, so jobs that use the database can fail with ActiveRecord::ConnectionTimeoutError. Set max_connections (pool before Rails 8.1) in config/database.yml to at least 25, for example through RAILS_MAX_THREADS, or lower the concurrency`. Both commands read the pool size without connecting to the database. When they cannot read it, for example without `config/database.yml`, they skip the check.
+
+### thread_priority
+
+Default: `-1`
+
+The priority of the threads that run jobs: a hint - higher runs more often than lower; `-1` is below the main thread's `0`. Shoryuken gives a worker thread this priority while it processes a message and restores its original priority afterwards. There is no CLI flag for it.
+
+```yaml
+thread_priority: 0
+```
+
+It can also be set in Ruby:
+
+```ruby
+Shoryuken.thread_priority = 0
+```
+
+The configuration file wins over a value set in a Rails initializer, as it does for every other option. An initializer's value applies when the file has no `thread_priority` key. A value set in a `-r` file wins over the file: that file loads after validation, so its value is not checked. A value from the file or an initializer must be an Integer, or `shoryuken check` and `shoryuken start` fail (see [Option validation](#option-validation)).
 
 ### timeout
 
@@ -281,6 +301,8 @@ queues:
 ## Options set in Ruby
 
 These options have no CLI flag or YAML key. Set them in an initializer (for example `config/initializers/shoryuken.rb`).
+
+`cache_visibility_timeout`, `active_job_queue_name_prefixing`, `fifo_message_deduplication`, `active_job_fifo_message_deduplication` and `enable_reloading` are separate accessors: the configuration file is merged into `Shoryuken.options`, and Shoryuken never reads these settings from there. A configuration file key with one of these names is ignored with a warning naming its Ruby setter, for example `Option 'cache_visibility_timeout' is ignored; set it in Ruby with Shoryuken.cache_visibility_timeout = ...`. Any other unknown key gets the typo warning (see [Option validation](#option-validation)).
 
 ### cache_visibility_timeout
 

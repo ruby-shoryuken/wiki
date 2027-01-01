@@ -27,6 +27,12 @@ This guide covers the breaking changes and other changes introduced in Shoryuken
 
 ## Breaking changes
 
+### The configuration file wins over a thread_priority set in an initializer
+
+**Breaking:** `Shoryuken.thread_priority=` now sets the `thread_priority` option ([#1321](https://github.com/ruby-shoryuken/shoryuken/pull/1321)), so a `thread_priority` value in the configuration file wins over one set in a Rails initializer, as it does for every other option. An initializer's value still applies when the file has no `thread_priority` key. A value set in a `-r` file wins over the file: `-r` files load after validation and are not checked. `shoryuken check` and `shoryuken start` now exit with status 1 when the value is not an Integer after the configuration file is read (for example `'high'`, `nil` or `1.5` set in an initializer): `check` prints `[FAIL] thread_priority needs to be an Integer`, `start` prints the same line with ` (Shoryuken::Errors::InvalidConfigurationError)` at the end, and `Shoryuken::EnvironmentLoader#load`, which `load_for_rails_console` calls, raises `Shoryuken::Errors::InvalidConfigurationError` where it used to load. Options set in a `-r` file, and the options of a process that starts its own `Shoryuken::Launcher` without `Shoryuken::EnvironmentLoader#load`, are not checked: a `nil` there now fails every message. On 7.0.0 to 7.0.4 the setter stored the value apart from the options, so an initializer's value won over the configuration file and a `nil` fell back to the file or default value; a non-Integer started and then failed every message or ran with a different value, and `shoryuken check` did not exist.
+
+**Action Required:** To keep a value set in Ruby, remove the `thread_priority` key from the configuration file. Make the value an Integer. See [[thread_priority|Shoryuken options#thread_priority]].
+
 ### Default shutdown timeout is 25 s
 
 **Breaking:** The default shutdown `timeout` is 25 seconds instead of 8 ([#1310](https://github.com/ruby-shoryuken/shoryuken/pull/1310)). Heroku, Kubernetes, ECS and Render wait 30 seconds after SIGTERM before they kill the process, so the old default cut busy workers off 22 seconds before the platform deadline. With [[Long Polling]] and the default `timeout`, an idle process can take up to the long poll wait (20 s at most) to stop on `TERM`; it was at most 8 s.
@@ -170,7 +176,7 @@ The changes below ship in 8.0. The [CHANGELOG](https://github.com/ruby-shoryuken
 
 ### Global option validation
 
-`shoryuken start` validates its options before it loads queues and workers ([#1067](https://github.com/ruby-shoryuken/shoryuken/pull/1067)). A configuration that started before can now fail to start with `Shoryuken::Errors::InvalidConfigurationError`, for example `concurrency: 0` or a malformed `queues` entry. An unknown key only logs a warning: check it for a typo.
+`shoryuken start` validates its options before it loads queues and workers ([#1067](https://github.com/ruby-shoryuken/shoryuken/pull/1067)). A configuration that started before can now fail to start with `Shoryuken::Errors::InvalidConfigurationError`, for example `concurrency: 0` or a malformed `queues` entry. An unknown key only logs a warning: check it for a typo. A key that names a Ruby-only setting gets a warning naming its Ruby setter instead ([#1321](https://github.com/ruby-shoryuken/shoryuken/pull/1321), see [[Options set in Ruby|Shoryuken options#options-set-in-ruby]]).
 
 **Action Required:** Fix the option that the error names by its key path (`groups.<name>.<key>` inside a group). See [[Option validation|Shoryuken options#option-validation]].
 
