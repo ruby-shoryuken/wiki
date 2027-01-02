@@ -8,6 +8,12 @@ on:
 
 permissions: {}
 
+# Merges seconds apart start parallel runs that push to the same wiki branch, and GitHub rejects the
+# later push. One run at a time: a newer run replaces a waiting one.
+concurrency:
+  group: sync-to-github-wiki
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -19,6 +25,8 @@ jobs:
       - name: Checkout wiki repo
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          # The newest main, not the commit of this run: an older run that finishes last would undo newer pages.
+          ref: main
           path: wiki-repo
           persist-credentials: false
 
