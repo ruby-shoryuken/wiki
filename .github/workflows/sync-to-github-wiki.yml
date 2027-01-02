@@ -8,6 +8,12 @@ on:
 
 permissions: {}
 
+# Merges seconds apart start parallel runs that push to the same wiki branch, and GitHub rejects the
+# later push. One run at a time: a newer run replaces a waiting one, and it syncs everything.
+concurrency:
+  group: sync-to-github-wiki
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
