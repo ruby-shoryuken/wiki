@@ -61,7 +61,7 @@ While `queue1` has messages, Shoryuken will not try to fetch message from `queue
 
 Subclass `Shoryuken::Polling::BaseStrategy`. Shoryuken creates one instance per group with `new(queues, delay)`. `queues` holds each queue name once per unit of weight.
 
-`initialize` must accept `(queues, delay)`; a `polling_strategy` that `new(queues, delay)` cannot build is rejected. Override `#next_queue` and `#messages_found`: `Shoryuken::Polling::BaseStrategy` defines both as stubs that raise `NotImplementedError`, so a subclass that does not override them passes `shoryuken check` and fails only when Shoryuken calls them. `shoryuken check` and `shoryuken start` report a rejected `polling_strategy` as a `[FAIL]` line and exit with status 1. In daemon mode with `-r` or `require`, `start` has already forked: the error goes to the log file (see [[Check the configuration|Shoryuken options#check-the-configuration]]).
+`initialize` must accept `(queues, delay)`; a `polling_strategy` that `new(queues, delay)` cannot build is rejected. Override `#next_queue` and `#messages_found`: `Shoryuken::Polling::BaseStrategy` defines both as stubs that raise `NotImplementedError`, so a subclass that does not override them passes `shoryuken check` and fails only when Shoryuken calls them. `#active_queues` is a third such stub: the dispatch loop calls it before each fetch, only to log the active queues at debug level, so a subclass without it raises `NotImplementedError` on every cycle at debug level and fetches nothing; at higher log levels it works. `shoryuken check` and `shoryuken start` report a rejected `polling_strategy` as a `[FAIL]` line and exit with status 1. In daemon mode with `-r` or `require`, `start` has already forked: the error goes to the log file (see [[Check the configuration|Shoryuken options#check-the-configuration]]).
 
 ```ruby
 class MyStrategy < Shoryuken::Polling::BaseStrategy
@@ -89,7 +89,7 @@ class MyStrategy < Shoryuken::Polling::BaseStrategy
 end
 ```
 
-If your strategy changes its own state in `message_processed` and uses it in the other methods, protect it with a lock of your own: `message_processed` runs on a worker thread, its calls can overlap with each other and with `next_queue` and `messages_found` in the group's dispatch loop, and Shoryuken puts no lock around these calls.
+If your strategy changes state that `message_processed` reads or writes, protect it with a lock of your own: `message_processed` runs on a worker thread, its calls can overlap with each other and with `next_queue` and `messages_found` in the group's dispatch loop, and Shoryuken puts no lock around these calls.
 
 Set it by class name in `shoryuken.yml` (`polling_strategy: MyStrategy`), or pass the class to `Shoryuken.add_group('group1', 10, polling_strategy: MyStrategy)`.
 
