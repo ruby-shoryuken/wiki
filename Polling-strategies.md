@@ -89,6 +89,8 @@ class MyStrategy < Shoryuken::Polling::BaseStrategy
 end
 ```
 
+If your strategy changes its own state in `message_processed` and uses it in the other methods, protect it with a lock of your own: `message_processed` runs on a worker thread, its calls can overlap with each other and with `next_queue` and `messages_found` in the group's dispatch loop, and Shoryuken puts no lock around these calls.
+
 Set it by class name in `shoryuken.yml` (`polling_strategy: MyStrategy`), or pass the class to `Shoryuken.add_group('group1', 10, polling_strategy: MyStrategy)`.
 
 Shoryuken adds the options hash of the `QueueConfiguration` that `next_queue` returns (the second argument of `QueueConfiguration.new`, `{}` in the example) to the SQS ReceiveMessage request for that fetch. In that request, the keys of this hash replace the same keys from [[Receive Message options]]. A `max_number_of_messages` in the hash can only lower the batch size. A `visibility_timeout` in the hash does not change the timeout that [[auto_visibility_timeout|Worker options#auto_visibility_timeout]] extends a message by: that timeout still comes from [[Receive Message options]], or else from the queue's `VisibilityTimeout`.
