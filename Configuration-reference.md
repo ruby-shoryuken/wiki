@@ -17,7 +17,7 @@ This page lists every public Shoryuken setting with its default and where to set
 | `queues` | `[]` | `queues` | `-q` | `Shoryuken.add_queue` (after `add_group`) | Queues to fetch messages from, with optional weights | [[Shoryuken options]] |
 | `groups` | none | `groups` | - | `Shoryuken.add_group` | Processing groups: queues with their own concurrency, delay and polling strategy | [[Processing Groups]] |
 | `polling_strategy` | `WeightedRoundRobin` | `polling_strategy` | - | - | How a group chooses which queue to fetch from; the global value applies to the `default` group only (see [Group and queue settings](#group-and-queue-settings)) | [[Polling strategies]] |
-| `thread_priority` | `-1` | `thread_priority` | - | `Shoryuken.thread_priority=` | Priority of the threads that run jobs: a hint - higher runs more often than lower; `-1` is below the main thread's `0`; the Ruby setter wins over YAML | [[Shoryuken options]] |
+| `thread_priority` | `-1` | `thread_priority` | - | `Shoryuken.thread_priority=` | Priority of the threads that run jobs: a hint - higher runs more often than lower; `-1` is below the main thread's `0`; YAML wins over a value set in an initializer | [[Shoryuken options]] |
 | `aws` | `{}` | `aws` | - | `Shoryuken.options[:aws]` | Options passed to `Aws::SQS::Client.new` when `Shoryuken.sqs_client` is not set | [[Shoryuken options]] |
 | `require` | none | `require` | `-r` | - | A file to require, or a directory of worker files to require | [[Shoryuken options]] |
 | `logfile` | none (logs to STDOUT) | `logfile` | `-L` | - | Path of the log file | [[Logging]] |
