@@ -55,7 +55,7 @@ Shoryuken also has `on_start` and `on_stop` (`Shoryuken.on_start { ... }`, or `c
 
 The `:utilization_update` events of one group can arrive out of order. Within a group, a higher `event[:sequence_number]` means a newer `event[:busy_processors]`: a listener that tracks the busy count keeps the event with the highest number it sees for a group and drops the ones with a lower number. Shoryuken does not filter the events itself. The numbers are unique and increasing per process and shared by all groups, so a group's numbers can have gaps; numbers from different processes are not comparable.
 
-Handlers can run on several threads at once, so a listener that keeps the highest numbers needs a lock:
+Handlers run on the thread that changed the busy count: the group's dispatch loop when it hands a message to a worker or takes it back, or a worker thread when a job ends, even when the worker is killed at shutdown. The group's start fires the event once too, on the thread that started the group. Several calls can run at the same time, and handlers are process-wide, so events from different groups can overlap too; any state that handlers change needs protection, with a lock as in the example below:
 
 ```ruby
 Shoryuken.configure_server do |config|
